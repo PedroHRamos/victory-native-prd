@@ -322,6 +322,22 @@ function Protocol() {
         <BulletList items={p.items} />
         <p className="mt-5 font-mono text-[11px] text-muted/80">fonte: {p.source}</p>
       </Card>
+      <Card className="mt-5">
+        <h3 className="text-base font-semibold text-ink">{p.download.title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          <Inline text={p.download.text} />
+        </p>
+        <a
+          href={`${import.meta.env.BASE_URL}${p.download.file}`}
+          download
+          className="group mt-5 inline-flex min-h-11 items-center justify-center gap-2.5 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink shadow-lg shadow-accent/20 transition duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-[0.98]"
+        >
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {p.download.label}
+        </a>
+      </Card>
     </Section>
   )
 }

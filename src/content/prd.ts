@@ -692,6 +692,12 @@ export const prd = {
         '**Ferramentas:** harness `auto-run.ps1` + `folha.ps1`; análise com `resumo_rua.py` (fps, frametime, tradução), `cpu_bons.py` (a tradução só nos segundos fora do regime ruim) e `linha_nativo.py` (cópias, RAM, mapeamentos).',
       ],
       source: 'PROTOCOLO-BASELINE-RUA.md, AGENTS.md §5',
+      download: {
+        title: 'Pacote do benchmark de referência',
+        text: 'Para medir na sua máquina do mesmo jeito que a gente: o save fixo da cena da rua, o harness (`auto-run.ps1`, `folha.ps1`), os scripts de análise (`resumo_rua.py`, `cpu_bons.py`, `linha_nativo.py`), o protocolo completo e um launcher de exemplo. Não inclui o jogo nem nenhum arquivo dele: você precisa da sua própria cópia, e ajusta os caminhos no topo do `auto-run.ps1` e no launcher. Compare sempre com um run de controle da `main` na mesma máquina.',
+        file: 'downloads/baseline-rua-benchmark.zip',
+        label: 'Baixar o pacote do benchmark (.zip, ~0,6 MB)',
+      },
     },
 
     conventions: {
