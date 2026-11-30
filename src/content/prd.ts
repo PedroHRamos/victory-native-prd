@@ -82,8 +82,7 @@ export const prd = {
     docTitle: 'PRD — Porto, o port nativo',
     updatedAt: '2026-11-30',
     updateNote:
-      'Nasceu o Porto (Fases 0–7); 2.1 validado; cortes na tradução por draw encerrados.',
-    referenceMachine: 'Ryzen 7 5700X · Radeon RX 9060 XT 16 GB · 64 GB de RAM DDR4-2933',
+      'Ray tracing por hardware entrou no plano (Fase 8); 2.1 mergeado (PR #8 do victory-native).',
     license: 'GPL-3.0 (como o VIctory)',
   },
 
@@ -214,6 +213,16 @@ export const prd = {
       ],
     },
 
+    fidelity: {
+      eyebrow: 'No fim',
+      title: 'A imagem do console, com ray tracing por hardware',
+      paragraphs: [
+        'O jogo calcula raios de luz para saber o que está na **sombra**, como a **luz rebate** de uma superfície para outra e o que aparece nos **reflexos**. Na emulação de hoje isso fica desligado por padrão: a luz vaza, a luz indireta vira uma aproximação e os reflexos mostram o céu.',
+        'A meta é a fidelidade gráfica do console: sombras, luz indireta e reflexos calculados nos **núcleos de ray tracing da placa** (os RT cores, em AMD RDNA2 ou mais nova, NVIDIA RTX e Intel Arc), **a 30 fps estáveis**. O modo sem ray tracing, com a luz indireta aproximada, fica só como modo de desempenho mínimo para placas fracas.',
+      ],
+      evidence: 'meta' as Evidence,
+    },
+
     status: {
       title: 'Em que pé estamos',
       intro:
@@ -222,7 +231,8 @@ export const prd = {
         title: 'O que mudou desde a última versão',
         items: [
           '**Nasceu o Porto:** repositório novo e privado, com o plano inteiro em fases de 0 a 7. O victory-native fica como referência, com as medições e a engenharia reversa.',
-          '**2.1 validado:** os buffers que só os shaders escrevem ficam na placa. Cópia de volta de 5 para 0,6 MB por frame, **+1 a +1,5 fps**. PR em preparação.',
+          '**Ray tracing por hardware entrou no plano** (Fase 8): a fidelidade gráfica do console virou meta, com sombras, luz indireta e reflexos nos RT cores da placa.',
+          '**2.1 mergeado** (PR #8 do victory-native): os buffers que só os shaders escrevem ficam na placa. Cópia de volta de 5 para 0,6 MB por frame, **+1 a +1,5 fps**.',
           '**Cortes na tradução por draw encerrados:** um dia inteiro de cortes ficou dentro do ruído. Paramos de otimizar a emulação; o ganho vem de mudar o modelo.',
           '**A engenharia reversa entregou** a camada de dispositivo do motor, os recursos, os descritores e o mapa da memória.',
         ],
@@ -266,7 +276,7 @@ export const prd = {
         items: [
           '**Travadas longas contidas (D2/D3):** as chamadas de memória ao Windows ficavam ~20× mais lentas; cortar as chamadas eliminou o estado ruim e tirou ~4 GB de RAM.',
           '**Rastro em volta dos objetos** (um frame antigo congelado na imagem): causa achada e corrigida.',
-          '**2.1, pool de buffers só da placa:** validado, PR em preparação.',
+          '**2.1, pool de buffers só da placa:** validado e mergeado (PR #8 do victory-native).',
           '**Engenharia reversa:** camada de dispositivo, recursos, descritores, memória (13 pools) e streaming mapeados.',
         ],
       },
@@ -296,7 +306,7 @@ export const prd = {
     phases: {
       title: 'As fases do Porto',
       intro:
-        'Oito fases. Algumas são sequenciais (o caminho crítico), outras correm em paralelo desde já. Nenhuma tem data prometida.',
+        'Nove fases. Algumas são sequenciais (o caminho crítico), outras correm em paralelo desde já. Nenhuma tem data prometida.',
       items: [
         { id: 'f0', name: 'Fase 0', title: 'Fundação', status: 'andamento', summary: 'Repositório e regras; importar a base do VIctory; medição padrão.', plain: 'Montar a oficina.' },
         { id: 'f1', name: 'Fase 1', title: 'Engenharia reversa dirigida', status: 'andamento', summary: 'Em boa parte feita no victory-native; o resto em paralelo.', plain: 'Entender o motor por dentro.' },
@@ -306,6 +316,7 @@ export const prd = {
         { id: 'f5', name: 'Fase 5', title: 'Frame, 30 fps e recursos de PC', status: 'planejado', summary: 'Ritmo de 30 fps; FSR 4, DLSS, frame generation, Reflex, Anti-Lag 2. Pode começar já.', plain: 'Os extras do PC, por cima.' },
         { id: 'f6', name: 'Fase 6', title: 'Estabilidade e herança', status: 'planejado', summary: 'Crash de carga, pele que escurece, a mesma cena em AMD, NVIDIA e Intel.', plain: 'Fechar os defeitos antigos.' },
         { id: 'f7', name: 'Fase 7', title: 'Ferramenta para o usuário', status: 'planejado', summary: 'Um instalador que confere a cópia de cada um e aplica tudo. Nada do jogo é distribuído.', plain: 'Fácil de rodar na sua máquina.' },
+        { id: 'f8', name: 'Fase 8', title: 'Ray tracing por hardware', status: 'planejado', summary: 'Sombras, luz indireta e reflexos nos RT cores. A engenharia reversa e as medições podem começar já; o núcleo depende dos ganchos (Fase 2).', plain: 'A luz do jogo como no console.' },
       ] as Phase[],
     },
 
@@ -361,6 +372,7 @@ export const prd = {
         { term: 'Cauda', text: 'os quadros muito lentos (acima de 100 ms) que viram travadas, mesmo com a média boa.' },
         { term: 'A/B', text: 'runs alternados com e sem a mudança, na mesma cena, para separar ganho de ruído.' },
         { term: 'Frame generation', text: 'quadros inventados entre os reais. Deixa a imagem mais fluida, mas não conta como desempenho aqui.' },
+        { term: 'Ray tracing', text: 'calcular raios de luz para sombras, luz que rebate e reflexos. Por hardware: nos núcleos da placa feitos para isso (RT cores).' },
       ],
     },
   },
@@ -427,7 +439,7 @@ export const prd = {
         {
           name: 'Backend nativo',
           crate: 'nova · o "motor novo"',
-          text: 'memória por intenção; recursos e descritores de PC; gravador de comandos a partir do flush, draw e dispatch do motor; barreiras de verdade; filas e fences; apresentação a 30 fps; upscalers e frame generation. **É aqui que o peso some.**',
+          text: 'memória por intenção; recursos e descritores de PC; gravador de comandos a partir do flush, draw e dispatch do motor; barreiras de verdade; filas e fences; apresentação a 30 fps; upscalers e frame generation; ray tracing por hardware (DXR). **É aqui que o peso some.**',
         },
         {
           name: 'Reserva',
@@ -588,6 +600,38 @@ export const prd = {
       source: 'PLANO.md §7 e §8',
     },
 
+    rtDesign: {
+      title: 'Ray tracing por hardware (DXR)',
+      intro:
+        'A fidelidade gráfica do console é meta, e ela exige ray tracing por hardware. O que já se sabe, por que o nativo resolve e o desenho.',
+      today: {
+        title: 'Como o jogo faz ray tracing hoje',
+        items: [
+          '**Não usa API de ray tracing:** a travessia é código compute do próprio jogo; só o teste de um nó é instrução de hardware no console.',
+          '**As estruturas estão no formato do hardware do console.** As estáticas do mundo vêm empacotadas nos dados e são reidratadas na GPU uma vez, quando chegam pelo streaming (~3 mil na abertura); as dinâmicas são construídas e refeitas todo frame por um builder compute.',
+          '**Para que serve:** sombras de luzes locais e distantes, luz indireta, reflexos e colisão de partículas, em 64 shaders de trace (20 opacos de um mesmo modelo, 36 com alpha test, 8 complexos).',
+          '**No VIctory hoje:** o builder fica desligado por padrão (todo raio erra). Ligado e emulado, outros forks mediram ~+40 ms de GPU noutra placa e só 8 de 65 estruturas dinâmicas corretas. **Nunca foi medido na RX 9060 XT.**',
+          '**Já feito na trilha DXR do VIctory:** detecção de DXR 1.1 (validada na RX 9060 XT), extrator e construtor de estruturas D3D12, e um emissor de `RayQuery` com **64 de 64 raios iguais à referência** nos RT cores da RX 9060 XT.',
+        ],
+        source: 'PLANO.md §8b.1',
+      },
+      why:
+        'O upstream concluiu que mapear para DXR não é prático, porque a camada de tradução não conhece a geometria por trás das estruturas. **No Porto, a fronteira é o motor:** enganchamos onde o jogo entrega geometria e instâncias ao builder e onde ele pede tamanhos, e construímos as estruturas nós mesmos, com DXR. O jogo continua achando que as estruturas dele existem; os shaders de trace passam a consultar as nossas.',
+      design: [
+        { title: 'Estruturas estáticas', text: 'A reidratação do jogo roda uma vez; extraímos os triângulos e construímos a BLAS **uma vez**, em cache enquanto a estrutura viver.' },
+        { title: 'Estruturas dinâmicas', text: 'As entradas do builder viram builds e refits DXR numa fila de compute assíncrona.' },
+        { title: 'Tamanhos e TLAS', text: 'Respondemos na hora às consultas de tamanho do jogo (acaba com o "8 de 65 corretas"); o TLAS é refeito por frame a partir das instâncias do jogo, com os ids que ele espera.' },
+        { title: 'Shaders de trace', text: 'O laço de travessia é trocado por `RayQuery`: primeiro os 20 opacos, depois os 36 com alpha test; os 8 complexos ficam emulados. Muda a chave do cache de shaders: warm obrigatório.' },
+        { title: 'Memória', text: 'Estruturas e scratch em VRAM, com orçamento; em placas de 6 GB, estruturas compactadas, distância de corte e menos instâncias.' },
+        { title: 'Sem ray tracing', text: 'A luz indireta aproximada do VIctory, só como modo de desempenho mínimo; sem promessa de fidelidade.' },
+      ],
+      goals: [
+        '**Fidelidade:** a imagem com RT por hardware igual à do builder emulado nos casos em que ele acerta (sombras, luz indireta e reflexos presentes, sem luz vazando nem reflexo de céu), conferida em folhas lado a lado.',
+        '**Desempenho:** 30 fps estáveis com RT ligado na cena de referência na máquina A; na máquina B (6 GB), 30 fps com DLSS.',
+      ],
+      source: 'PLANO.md §0 (decisão 8) e §8b',
+    },
+
     phaseItems: [
       {
         phase: 'Fase 0',
@@ -632,7 +676,7 @@ export const prd = {
         title: 'Memória por intenção',
         mode: 'parcialmente paralela; o maior ganho de RAM',
         items: [
-          { code: '2.1', title: 'Pool ST só na placa (victory-native)', status: 'concluido', text: 'Cópia de volta 5 → 0,6 MB/frame, fps +1 a +1,5. Validado; PR em preparação. A P3.1 continua daqui.', evidence: 'medido' },
+          { code: '2.1', title: 'Pool ST só na placa (victory-native)', status: 'concluido', text: 'Cópia de volta 5 → 0,6 MB/frame, fps +1 a +1,5. Validado e mergeado (PR #8 do victory-native). A P3.1 continua daqui.', evidence: 'medido' },
           { code: 'P3.0', title: 'Sondas baratas', status: 'planejado', text: 'Conjunto vivo do page pool (decide 8 GB), flags do mapeamento, livro de RAM numa máquina com 16 GB.' },
           { code: 'P3.1', title: 'ST sem RAM', status: 'planejado', text: 'O pool só da GPU vira VRAM pura.' },
           { code: 'P3.2', title: 'Garlic por classe de máquina', status: 'planejado', text: '`GPU_UPLOAD` com VRAM sobrando; aberta no lugar em placas de 8 GB.' },
@@ -685,6 +729,20 @@ export const prd = {
           { code: 'P7.1', title: 'Instalador local', status: 'planejado', text: 'Confere a cópia do jogo do usuário e aplica tudo em memória (ou gera, na máquina dele, um executável modificado, se precisar). Nada do jogo é distribuído.' },
         ],
       },
+      {
+        phase: 'Fase 8',
+        title: 'Ray tracing por hardware (DXR)',
+        mode: 'começa já pela engenharia reversa; o núcleo depende dos ganchos',
+        items: [
+          { code: 'P8.0', title: 'Engenharia reversa do ray tracing do jogo', status: 'planejado', text: 'A interface do builder e quem a chama; o ciclo de vida das estruturas estáticas; o que a travessia devolve aos shaders seguintes; quais passes usam ray tracing e quanto da imagem depende de cada um. Depende de: nada. Paralelo: sim, já.' },
+          { code: 'P8.1', title: 'Medir o builder emulado ligado', status: 'planejado', text: 'Custo de GPU e CPU e qualidade da imagem, nas duas máquinas de teste (nunca medido na RX 9060 XT). Depende de: P0.2. Paralelo: com P8.0.' },
+          { code: 'P8.2', title: 'Trazer a trilha DXR do VIctory', status: 'planejado', text: 'Detecção de DXR, extrator e construtor de estruturas, emissor de `RayQuery`, ferramenta de auditoria, testes. Depende de: P0.2. Paralelo: com P8.0 e P8.1.' },
+          { code: 'P8.3', title: 'Estruturas nativas', status: 'planejado', text: 'BLAS estáticas em cache, BLAS dinâmicas e refit, respostas de tamanho, TLAS por frame, fila assíncrona, orçamento de memória. Depende de: P8.0, P8.2 e **P2.1 (ganchos)**. Paralelo: estáticas × dinâmicas, uma dupla cada.' },
+          { code: 'P8.4', title: 'Shaders de trace em `RayQuery`', status: 'planejado', text: '5 pilotos, depois os 20 opacos e os 36 com alpha test; os complexos ficam emulados. Depende de: P8.2 e P8.0; os testes ao vivo, de P8.3.' },
+          { code: 'P8.5', title: 'Fidelidade e desempenho', status: 'planejado', text: 'Folhas lado a lado; 30 fps com RT na máquina A e, com DLSS, na máquina B. Depende de: P8.3 e P8.4.' },
+          { code: 'P8.6', title: 'Modo sem ray tracing', status: 'planejado', text: 'A luz indireta aproximada do VIctory, para placas sem RT ou fracas. Paralelo: sim.' },
+        ],
+      },
     ] as PhaseBlock[],
 
     parallel: {
@@ -696,8 +754,11 @@ export const prd = {
         '**P0.4** (guia da engenharia reversa local).',
         '**P5.2–P5.5** (recursos de PC na apresentação da reserva).',
         '**P6.1–P6.3** (estabilidade e compatibilidade).',
+        '**P8.0** (engenharia reversa do ray tracing); **P8.1** e **P8.2** assim que a P0.2 existir.',
         'As sondas **P3.0**, assim que a medição padrão (P0.3) existir.',
       ],
+      rtIntro: 'Ray tracing: as três primeiras em paralelo; a P8.3 depende também dos ganchos (P2.1).',
+      rt: ['P8.0 + P8.1 + P8.2', 'P8.3 (+ P2.1)', 'P8.4', 'P8.5'],
       fronts: {
         id: 'frentes',
         title: 'Frentes para a equipe',
@@ -709,6 +770,7 @@ export const prd = {
           ['Memória (P3)', '4–6', 'Rust, D3D12', 'AMD e NVIDIA; alguém com 16 GB de RAM e alguém com 8/6 GB de VRAM'],
           ['Backend gráfico (P4)', '6–10', 'D3D12, gráficos', 'variado'],
           ['Recursos de PC (P5)', '3–5', 'SDKs da AMD e da NVIDIA', 'AMD, NVIDIA'],
+          ['Ray tracing (P8)', '4–6', 'ER, DXR, shaders', 'GPUs com RT: AMD RDNA2+, NVIDIA RTX, Intel Arc'],
           ['Medição e compatibilidade (P0.3, P6.3)', '6–10', 'qualquer', '**o mais variado possível**: CPUs (inclusive X3D), GPUs, RAM'],
         ],
         source: 'PLANO.md §10',
@@ -721,8 +783,8 @@ export const prd = {
       tables: [
         {
           id: 'st',
-          title: '2.1 — pool ST só na placa: validado',
-          intro: '`VICTORY_ST_GPU_ONLY=1` contra a `main` do victory-native. PR em preparação.',
+          title: '2.1 — pool ST só na placa: validado e mergeado',
+          intro: '`VICTORY_ST_GPU_ONLY=1` contra a `main` do victory-native. Mergeado (PR #8 do victory-native).',
           evidence: 'medido',
           columns: ['Métrica', 'Resultado'],
           align: ['l', 'r'],
@@ -801,6 +863,14 @@ export const prd = {
         '**Teste de RAM proposto** (4 configurações, 3×300 s cada): controle; o Windows limitado a 32 GB; 2 módulos em vez de 4; e memória mais rápida. As duas primeiras cedo; as outras depois dos cortes de RAM da Fase 3.',
         '**Por fabricante e por classe de máquina:** a mesma cena em AMD, NVIDIA e Intel; 16/8 e 6 GB provados em máquinas de verdade.',
       ],
+      machines: {
+        title: 'Máquinas de teste',
+        items: [
+          { name: 'Máquina A', spec: 'Ryzen 7 5700X + RX 9060 XT 16 GB', role: 'desenvolvimento principal e máquina de referência dos números desta página (RDNA 4 primeiro).' },
+          { name: 'Máquina B', spec: 'notebook i7-11800H + RTX 3060 6 GB', role: 'o caminho NVIDIA (DLSS, Reflex, DXR nos RT cores da NVIDIA), o perfil de 6 GB de VRAM e uma CPU Intel; testa cada marco.' },
+        ],
+        note: 'Números de uma máquina não se comparam com os de outra: cada A/B tem o seu controle na mesma máquina.',
+      },
       source: 'PLANO.md §11, PROTOCOLO-BASELINE-RUA.md',
       download: {
         title: 'Pacote do benchmark de referência',
@@ -860,6 +930,7 @@ export const prd = {
         { title: 'O contexto do motor é grande e sem nomes', text: 'Mapear o suficiente para gravar comandos direto é o trabalho mais longo (P1.1).' },
         { title: 'Barreiras em grupo', text: 'Precisam de tradução de verdade; errar dá imagem corrompida intermitente.' },
         { title: 'Placas de 8 e 6 GB', text: 'Dependem do orçamento de tiles; textura sem tile lê preto.' },
+        { title: 'Ray tracing', text: 'O formato empacotado das estruturas estáticas não é conhecido (o plano contorna deixando a reidratação do jogo rodar); o mapa de ids entre as nossas estruturas e as do jogo precisa bater, senão o sombreamento sai errado; ler resultado sem acerto no `RayQuery` derruba o driver.' },
         { title: 'Modo híbrido', text: 'Dois donos possíveis para o mesmo recurso durante a migração. A regra da P2.3 precisa ser clara para não repetir a família de bugs do rastro e da pele.' },
         { title: 'Calendário', text: '6–8 semanas para um núcleo jogável nativo na cena de referência é **estimativa (C)**, não promessa.' },
       ],

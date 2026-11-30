@@ -21,7 +21,8 @@ const toc = [
   { id: 'engenharia-reversa', label: 'Engenharia reversa' },
   { id: 'memoria', label: 'Memória por intenção' },
   { id: 'nativo', label: 'Recursos e comandos' },
-  { id: 'fases-itens', label: 'Fases 0–7' },
+  { id: 'ray-tracing', label: 'Ray tracing' },
+  { id: 'fases-itens', label: 'Fases 0–8' },
   { id: 'paralelo', label: 'Caminho crítico' },
   { id: 'resultados', label: 'Resultados medidos' },
   { id: 'protocolo', label: 'Medição e benchmark' },
@@ -92,6 +93,7 @@ export function Advanced() {
           <ReAnswers />
           <Memory />
           <NativeDesign />
+          <RayTracing />
           <PhaseItems />
           <Parallel />
           <Results />
@@ -263,12 +265,50 @@ function NativeDesign() {
   )
 }
 
+function RayTracing() {
+  const r = a.rtDesign
+  return (
+    <Section id="ray-tracing" eyebrow="Fase 8" title={r.title} intro={r.intro}>
+      <Card>
+        <h3 className="mb-4 font-semibold tracking-tight">{r.today.title}</h3>
+        <BulletList items={r.today.items} />
+        <p className="mt-4 font-mono text-[11px] text-muted/80">fonte: {r.today.source}</p>
+      </Card>
+      <Card className="mt-4 border-accent/35 bg-accent/[0.04]">
+        <p className="text-[15px] leading-relaxed text-ink-2">
+          <Inline text={r.why} />
+        </p>
+      </Card>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {r.design.map((d) => (
+          <li key={d.title}>
+            <Card className="h-full">
+              <h3 className="font-semibold tracking-tight">{d.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                <Inline text={d.text} />
+              </p>
+            </Card>
+          </li>
+        ))}
+      </ul>
+      <Card className="mt-4">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 className="font-semibold tracking-tight">Metas</h3>
+          <EvidenceBadge kind="meta" />
+        </div>
+        <BulletList items={r.goals} />
+        <p className="mt-4 font-mono text-[11px] text-muted/80">fonte: {r.source}</p>
+      </Card>
+    </Section>
+  )
+}
+
 function PhaseItems() {
   return (
     <Section
       id="fases-itens"
       eyebrow="Estado tarefa a tarefa"
-      title="As Fases 0–7, tarefa por tarefa"
+      title="As Fases 0–8, tarefa por tarefa"
       intro="O estado de cada tarefa do plano. As fases correm em paralelo onde o plano permite (veja o caminho crítico logo abaixo)."
     >
       <div className="space-y-6">
@@ -328,6 +368,22 @@ function Parallel() {
         </ol>
       </Card>
       <Card className="mt-4">
+        <h3 className="font-semibold tracking-tight">Ray tracing</h3>
+        <p className="mt-1 text-sm text-muted">{p.rtIntro}</p>
+        <ol className="mt-4 flex flex-wrap items-center gap-2">
+          {p.rt.map((c, i) => (
+            <li key={c} className="flex items-center gap-2">
+              <span className="rounded-lg border border-sky-300/40 bg-sky-400/10 px-2.5 py-1 font-mono text-sm text-sky-200">{c}</span>
+              {i < p.rt.length - 1 && (
+                <span aria-hidden className="text-muted">
+                  →
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </Card>
+      <Card className="mt-4">
         <h3 className="mb-4 font-semibold tracking-tight">Já podem começar, sem esperar nada</h3>
         <BulletList items={p.startNow} />
       </Card>
@@ -358,6 +414,21 @@ function Protocol() {
       <Card>
         <BulletList items={p.items} />
         <p className="mt-5 font-mono text-[11px] text-muted/80">fonte: {p.source}</p>
+      </Card>
+      <Card className="mt-5">
+        <h3 className="mb-4 font-semibold tracking-tight">{p.machines.title}</h3>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          {p.machines.items.map((m) => (
+            <div key={m.name} className="rounded-xl border border-line bg-void/40 p-4">
+              <dt className="font-mono text-xs uppercase tracking-[0.14em] text-accent">{m.name}</dt>
+              <dd className="mt-1.5">
+                <p className="font-medium text-ink">{m.spec}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{m.role}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-sm text-ink-2">{p.machines.note}</p>
       </Card>
       <Card className="mt-5">
         <h3 className="text-base font-semibold text-ink">{p.download.title}</h3>

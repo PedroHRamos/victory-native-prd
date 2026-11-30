@@ -149,7 +149,7 @@ export default function App() {
               <Inline text={prd.legalNotice} />
             </p>
             <p>
-              Licença do código: {prd.meta.license}. Números medidos em: {prd.meta.referenceMachine}.
+              Licença do código: {prd.meta.license}. Números medidos na máquina de referência (a máquina A, descrita na aba Avançado).
             </p>
           </div>
           <div className="space-y-3 md:text-right">

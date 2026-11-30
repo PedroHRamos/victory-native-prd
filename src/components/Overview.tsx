@@ -23,6 +23,7 @@ export function Overview({ onGoAdvanced }: { onGoAdvanced: () => void }) {
         <Truths />
         <OneCopy />
         <Goals />
+        <Fidelity />
         <Status />
         <Phases />
         <Method />
@@ -214,6 +215,28 @@ function OneCopy() {
   )
 }
 
+function Fidelity() {
+  const f = o.fidelity
+  return (
+    <section id="fidelidade" className="pb-4">
+      <div className="relative overflow-hidden rounded-3xl border border-sky-300/25 bg-gradient-to-br from-sky-400/10 via-panel to-panel p-6 sm:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-sky-200">{f.eyebrow}</p>
+          <EvidenceBadge kind={f.evidence} />
+        </div>
+        <h3 className="mt-3 max-w-3xl text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{f.title}</h3>
+        <div className="mt-6 grid gap-x-12 gap-y-4 md:grid-cols-2">
+          {f.paragraphs.map((t, i) => (
+            <p key={i} className="text-pretty text-[16px] leading-relaxed text-ink-2">
+              <Inline text={t} />
+            </p>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Goals() {
   const g = o.goals
   return (
@@ -290,7 +313,7 @@ function Phases() {
   const p = o.phases
   return (
     <Section id="fases" eyebrow="Linha do tempo" title={p.title} intro={p.intro}>
-      <ol className="relative grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ol className="relative grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <span className="absolute left-[19px] top-4 bottom-4 w-px bg-line sm:hidden" aria-hidden />
         {p.items.map((ph) => {
           const st = statusStyle[ph.status]
@@ -338,7 +361,9 @@ function Method() {
                 </span>
                 <h3 className="font-semibold tracking-tight">{s.title}</h3>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-ink-2">{s.text}</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                <Inline text={s.text} />
+              </p>
             </Card>
           </li>
         ))}
