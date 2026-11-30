@@ -299,7 +299,7 @@ export const prd = {
         ],
       },
       doing: {
-        title: 'Em andamento e começando já',
+        title: 'Pronto para começar (a execução ainda não começou)',
         items: [
           '**Etapa 0, a bancada:** CI rodando de verdade, harness que qualquer pessoa roda sem editar, a taxa do crash de carga e um quadro de tarefas com dono e arquivos reservados.',
           '**Urgente: a taxa do crash de carga (M5).** Em 30/11, 3 de 6 cargas do controle caíram. Sem uma bancada estável (no máximo 1 crash em 20 cargas), nenhuma prova é promovida.',
@@ -329,7 +329,7 @@ export const prd = {
       intro:
         'Cinco etapas. As duas primeiras começam já e correm juntas. Entre as provas e o núcleo há **portões**: testes com critério escrito antes, medidos no jogo com log. Sem os portões verdes, o núcleo não começa. Nenhuma etapa tem data prometida.',
       items: [
-        { id: 'e0', name: 'Etapa 0', title: 'Bancada', status: 'andamento', summary: 'CI rodando, harness portátil, taxa do crash de carga (urgente), quadro de tarefas. O veredito da F3.2 já saiu: sem ganho. Começa já.', plain: 'Arrumar a oficina para muita gente.' },
+        { id: 'e0', name: 'Etapa 0', title: 'Bancada', status: 'planejado', summary: 'CI rodando, harness portátil, taxa do crash de carga (urgente), quadro de tarefas. É a primeira a começar, quando a execução for liberada.', plain: 'Arrumar a oficina para muita gente.' },
         { id: 'e1', name: 'Etapa 1', title: 'Estudos', status: 'planejado', summary: 'Engenharia reversa e sondas que só contam (E1–E17), cada uma com pergunta, prazo e critério de parada. Começa já, junto com a Etapa 0.', plain: 'Entender o motor antes de mexer.' },
         { id: 'e2', name: 'Etapa 2', title: 'Provas no VIctory', status: 'planejado', summary: 'Cada ideia do núcleo testada dentro do victory-native, atrás de uma chave desligada: ganchos, piso do jogo, oráculo, um passe nativo; memória e ritmo em paralelo. A V1 começa já.', plain: 'Provar que funciona antes de construir.' },
         { id: 'e3', name: 'Etapa 3', title: 'Núcleo', status: 'planejado', summary: 'Depois dos portões G1–G5 e G8: o Porto nasce de uma versão do victory-native e troca a emulação pelo backend nativo, degrau por degrau, medindo fps a cada um.', plain: 'O motor falando direto com a placa.' },
