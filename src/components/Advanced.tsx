@@ -22,8 +22,10 @@ const toc = [
   { id: 'memoria', label: 'Memória por intenção' },
   { id: 'nativo', label: 'Recursos e comandos' },
   { id: 'ray-tracing', label: 'Ray tracing' },
-  { id: 'fases-itens', label: 'Fases 0–8' },
-  { id: 'paralelo', label: 'Caminho crítico' },
+  { id: 'como-anda', label: 'Trilhas e etapas' },
+  { id: 'trilhas', label: 'Tarefas M · E · V · N' },
+  { id: 'portoes', label: 'Portões' },
+  { id: 'paralelo', label: 'Começa já e caminho crítico' },
   { id: 'resultados', label: 'Resultados medidos' },
   { id: 'protocolo', label: 'Medição e benchmark' },
   { id: 'convencoes', label: 'Convenções' },
@@ -41,7 +43,7 @@ export function Advanced() {
       <div className="enter pt-12 sm:pt-16">
         <p className="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-accent">Avançado</p>
         <h1 className="max-w-4xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-          Abordagem, arquitetura, números, fases e regras do Porto.
+          Abordagem, arquitetura, números, trilhas, portões e regras do Porto.
         </h1>
         <p className="mt-4 max-w-3xl text-pretty text-lg leading-relaxed text-ink-2">
           <Inline text={a.intro} />
@@ -94,7 +96,9 @@ export function Advanced() {
           <Memory />
           <NativeDesign />
           <RayTracing />
-          <PhaseItems />
+          <Workflow />
+          <Tracks />
+          <Gates />
           <Parallel />
           <Results />
           <Protocol />
@@ -213,7 +217,7 @@ function Diagnosis() {
 function ReAnswers() {
   const r = a.re
   return (
-    <Section id="engenharia-reversa" eyebrow="Fase 1, em boa parte feita" title={r.title} intro={r.intro}>
+    <Section id="engenharia-reversa" eyebrow="Já entregue no victory-native" title={r.title} intro={r.intro}>
       <div className="overflow-hidden rounded-2xl border border-line bg-panel/70">
         <dl className="divide-y divide-line-soft">
           {r.rows.map(([q, ans]) => (
@@ -234,7 +238,7 @@ function ReAnswers() {
 function Memory() {
   const m = a.memoryDesign
   return (
-    <Section id="memoria" eyebrow="Fase 3" title={m.title} intro={m.intro}>
+    <Section id="memoria" eyebrow={m.eyebrow} title={m.title} intro={m.intro}>
       <TableAsCards table={m.table} />
       <Card className="mt-4 border-amber-300/30 bg-amber-300/[0.04]">
         <h3 className="mb-4 font-semibold tracking-tight">{m.rules.title}</h3>
@@ -247,7 +251,7 @@ function Memory() {
 function NativeDesign() {
   const n = a.nativeDesign
   return (
-    <Section id="nativo" eyebrow="Fases 4 e 5" title={n.title}>
+    <Section id="nativo" eyebrow={n.eyebrow} title={n.title}>
       <ul className="grid gap-4 sm:grid-cols-2">
         {n.items.map((it) => (
           <li key={it.title}>
@@ -268,7 +272,7 @@ function NativeDesign() {
 function RayTracing() {
   const r = a.rtDesign
   return (
-    <Section id="ray-tracing" eyebrow="Fase 8" title={r.title} intro={r.intro}>
+    <Section id="ray-tracing" eyebrow={r.eyebrow} title={r.title} intro={r.intro}>
       <Card>
         <h3 className="mb-4 font-semibold tracking-tight">{r.today.title}</h3>
         <BulletList items={r.today.items} />
@@ -278,6 +282,10 @@ function RayTracing() {
         <p className="text-[15px] leading-relaxed text-ink-2">
           <Inline text={r.why} />
         </p>
+      </Card>
+      <Card className="mt-4 border-amber-300/30 bg-amber-300/[0.04]">
+        <h3 className="mb-4 font-semibold tracking-tight">{r.fixes.title}</h3>
+        <BulletList items={r.fixes.items} />
       </Card>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {r.design.map((d) => (
@@ -303,26 +311,41 @@ function RayTracing() {
   )
 }
 
-function PhaseItems() {
+function Workflow() {
+  const w = a.workflow
+  return (
+    <Section id="como-anda" eyebrow={w.eyebrow} title={w.title} intro={w.intro}>
+      <div className="space-y-6">
+        <DataTableView table={w.tracks} />
+        <DataTableView table={w.stages} />
+      </div>
+    </Section>
+  )
+}
+
+function Tracks() {
   return (
     <Section
-      id="fases-itens"
+      id="trilhas"
       eyebrow="Estado tarefa a tarefa"
-      title="As Fases 0–8, tarefa por tarefa"
-      intro="O estado de cada tarefa do plano. As fases correm em paralelo onde o plano permite (veja o caminho crítico logo abaixo)."
+      title="As quatro trilhas, tarefa por tarefa"
+      intro="O estado de cada tarefa do plano, com o que começa já, de que ela depende e o portão que ela fecha. Embaixo do código, entre parênteses, o ID antigo da v1."
     >
       <div className="space-y-6">
-        {a.phaseItems.map((block) => (
-          <div key={block.phase} className="overflow-hidden rounded-2xl border border-line bg-panel/70">
+        {a.tracks.map((block) => (
+          <div key={block.track} className="overflow-hidden rounded-2xl border border-line bg-panel/70">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-5 py-4 sm:px-6">
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">{block.phase}</span>
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">{block.track}</span>
               <h3 className="text-lg font-semibold tracking-tight">{block.title}</h3>
               <span className="text-xs text-muted">· {block.mode}</span>
             </div>
             <ul className="divide-y divide-line-soft">
               {block.items.map((it) => (
                 <li key={it.code} className="grid gap-2 px-5 py-4 sm:px-6 md:grid-cols-[4.5rem_1fr_auto] md:items-start md:gap-5">
-                  <span className="font-mono text-sm text-muted">{it.code}</span>
+                  <div className="font-mono text-sm text-muted">
+                    {it.code}
+                    {it.v1 && <span className="block text-[10px] text-muted/70">({it.v1})</span>}
+                  </div>
                   <div>
                     <p className="font-medium text-ink">
                       <Inline text={it.title} />
@@ -332,8 +355,19 @@ function PhaseItems() {
                         <Inline text={it.text} />
                       </p>
                     )}
+                    {(it.deps || it.gate) && (
+                      <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-muted/90">
+                        {it.deps && <span>depende de: {it.deps}</span>}
+                        {it.gate && <span className="text-sky-200">portão: {it.gate}</span>}
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2 md:justify-end">
+                    {it.now && (
+                      <span className="inline-flex shrink-0 items-center rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent">
+                        começa já
+                      </span>
+                    )}
                     <StatusBadge status={it.status} />
                     {it.evidence && <EvidenceBadge kind={it.evidence} />}
                   </div>
@@ -347,47 +381,66 @@ function PhaseItems() {
   )
 }
 
+function Gates() {
+  const g = a.gates
+  return (
+    <Section id="portoes" eyebrow="Antes do núcleo" title={g.title} intro={g.intro}>
+      <div className="space-y-6">
+        <DataTableView table={g.table} />
+        <DataTableView table={g.rt} />
+      </div>
+    </Section>
+  )
+}
+
+function Chain({ steps, tone = 'accent' }: { steps: string[]; tone?: 'accent' | 'sky' }) {
+  const cls = tone === 'accent' ? 'border-accent/40 bg-accent/10 text-accent' : 'border-sky-300/40 bg-sky-400/10 text-sky-200'
+  return (
+    <ol className="flex flex-wrap items-center gap-2">
+      {steps.map((c, i) => (
+        <li key={`${c}-${i}`} className="flex items-center gap-2">
+          <span className={`rounded-lg border px-2.5 py-1 font-mono text-sm ${cls}`}>{c}</span>
+          {i < steps.length - 1 && (
+            <span aria-hidden className="text-muted">
+              →
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function Parallel() {
   const p = a.parallel
   return (
     <Section id="paralelo" eyebrow="Ordem do trabalho" title={p.title}>
-      <Card>
+      <DataTableView table={p.startNow} />
+      <Card className="mt-4">
         <h3 className="font-semibold tracking-tight">Caminho crítico</h3>
         <p className="mt-1 text-sm text-muted">{p.criticalIntro}</p>
-        <ol className="mt-4 flex flex-wrap items-center gap-2">
-          {p.critical.map((c, i) => (
-            <li key={c} className="flex items-center gap-2">
-              <span className="rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-sm text-accent">{c}</span>
-              {i < p.critical.length - 1 && (
-                <span aria-hidden className="text-muted">
-                  →
-                </span>
-              )}
+        <ul className="mt-4 space-y-4">
+          {p.chains.map((c) => (
+            <li key={c.label} className="grid gap-2 md:grid-cols-[8rem_1fr] md:items-center md:gap-4">
+              <span className="text-xs font-medium uppercase tracking-wide text-muted">{c.label}</span>
+              <Chain steps={c.steps} />
             </li>
           ))}
-        </ol>
+        </ul>
+        <div className="mt-6 border-t border-line pt-4">
+          <BulletList items={p.criticalNotes} />
+        </div>
       </Card>
       <Card className="mt-4">
         <h3 className="font-semibold tracking-tight">Ray tracing</h3>
         <p className="mt-1 text-sm text-muted">{p.rtIntro}</p>
-        <ol className="mt-4 flex flex-wrap items-center gap-2">
-          {p.rt.map((c, i) => (
-            <li key={c} className="flex items-center gap-2">
-              <span className="rounded-lg border border-sky-300/40 bg-sky-400/10 px-2.5 py-1 font-mono text-sm text-sky-200">{c}</span>
-              {i < p.rt.length - 1 && (
-                <span aria-hidden className="text-muted">
-                  →
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
+        <div className="mt-4">
+          <Chain steps={p.rt} tone="sky" />
+        </div>
       </Card>
-      <Card className="mt-4">
-        <h3 className="mb-4 font-semibold tracking-tight">Já podem começar, sem esperar nada</h3>
-        <BulletList items={p.startNow} />
-      </Card>
-      <div className="mt-4">
+      <div className="mt-4 space-y-4">
+        <DataTableView table={p.serial} />
+        <DataTableView table={p.waits} />
         <DataTableView table={p.fronts} />
       </div>
     </Section>
@@ -512,6 +565,9 @@ function Contributing() {
           ))}
         </dl>
       </Card>
+      <div className="mt-4">
+        <DataTableView table={c.prClasses} />
+      </div>
       <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
         <DiscordButton href={prd.links.discord} label="Combinar uma tarefa no Discord" />
         <p className="text-sm text-muted">O acesso ao repositório privado é combinado lá.</p>

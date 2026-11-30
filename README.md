@@ -18,7 +18,8 @@ Todo o texto e todos os números estão em **`src/content/prd.ts`**. O layout s�
 
 1. Mude `meta.updatedAt` (`AAAA-MM-DD`): é a data mostrada no topo e no rodapé.
 2. Atualize o `status` dos itens (`concluido`, `andamento`, `validacao`, `planejado`, `pausado`, `descartado`)
-   em `overview.phases.items` e em `advanced.phaseItems`.
+   em `overview.stages.items` (etapas 0–4) e em `advanced.tracks` (tarefas M, E, V e N); portão
+   que fechou muda em `advanced.gates`.
 3. Número novo entra com a evidência (`medido`, `estimado`, `nao-validado` ou `meta`) e a fonte
    (documento e log). Número que não está nos documentos do projeto não entra.
 4. Dentro dos textos vale `**negrito**` e `` `código` ``.

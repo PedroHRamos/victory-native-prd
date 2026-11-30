@@ -25,7 +25,7 @@ export function Overview({ onGoAdvanced }: { onGoAdvanced: () => void }) {
         <Goals />
         <Fidelity />
         <Status />
-        <Phases />
+        <Stages />
         <Method />
         <Community />
         <Glossary />
@@ -309,10 +309,10 @@ function Status() {
   )
 }
 
-function Phases() {
-  const p = o.phases
+function Stages() {
+  const p = o.stages
   return (
-    <Section id="fases" eyebrow="Linha do tempo" title={p.title} intro={p.intro}>
+    <Section id="etapas" eyebrow="Linha do tempo" title={p.title} intro={p.intro}>
       <ol className="relative grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <span className="absolute left-[19px] top-4 bottom-4 w-px bg-line sm:hidden" aria-hidden />
         {p.items.map((ph) => {
@@ -325,7 +325,7 @@ function Phases() {
                   active ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-panel text-ink-2'
                 }`}
               >
-                {ph.name.replace('Fase ', '')}
+                {ph.name.replace('Etapa ', '')}
               </span>
               <Card className={`flex-1 ${active ? 'border-accent/40' : ''}`}>
                 <div className="flex flex-col gap-1">
