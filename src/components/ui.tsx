@@ -7,7 +7,7 @@ export function Inline({ text }: { text: string }) {
   return (
     <>
       {parts.map((p, i) => {
-        if (p.startsWith('**') && p.endsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>
+        if (p.startsWith('**') && p.endsWith('**')) return <strong key={i}><Inline text={p.slice(2, -2)} /></strong>
         if (p.startsWith('`') && p.endsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>
         return <Fragment key={i}>{p}</Fragment>
       })}
@@ -243,14 +243,14 @@ export function TableAsCards({ table }: { table: DataTable }) {
           return (
             <li key={r} className="grid gap-4 px-5 py-5 sm:px-6 lg:grid-cols-[12rem_1fr] lg:gap-8">
               <div>
-                <p className="font-mono text-xs text-accent" aria-label={c0}>
+                <p className="text-sm font-semibold text-accent" aria-label={c0}>
                   {v0}
                 </p>
                 <p className="mt-1 text-[15px] leading-snug text-ink-2" aria-label={c1}>
                   <Inline text={v1} />
                 </p>
               </div>
-              <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              <dl className={`grid gap-x-6 gap-y-3 ${rest.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                 {rest.map((col, i) => (
                   <div key={col}>
                     <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">{col}</dt>

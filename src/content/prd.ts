@@ -1,17 +1,19 @@
 /**
- * PRD do victory-native — TODO o texto e os números da página moram aqui.
+ * PRD do Porto (o port nativo nascido do victory-native) — TODO o texto e os números da página
+ * moram aqui.
  *
- * Como atualizar depois de cada PR:
- *  1. Mude `meta.updatedAt` (AAAA-MM-DD) e, se quiser, `meta.updateNote`.
- *  2. Atualize o estado (`status`) dos itens em `phases` e em `advanced.phaseItems`.
+ * Como atualizar depois de cada PR mergeado que muda resultado, estado de fase ou plano:
+ *  1. Mude `meta.updatedAt` (AAAA-MM-DD) e `meta.updateNote`, citando o PR.
+ *  2. Atualize o `status` dos itens em `overview.phases` e em `advanced.phaseItems`.
  *  3. Números novos: ponha o valor, a evidência (`medido`, `estimado`, `nao-validado` ou `meta`)
- *     e a fonte (documento e log). Número sem fonte nos documentos não entra.
+ *     e a fonte (documento e log). Número sem fonte nos documentos não entra. Estimativa aparece
+ *     como estimativa; resultado não validado não entra como resultado.
  *
  * Formatação dentro dos textos: **negrito** e `código`. Nada mais.
  *
- * Regras do que NÃO entra aqui: nada que ajude a obter o jogo (links, nomes de release, pastas de
- * dump), nenhum dado pessoal (emails, usuários, caminhos de máquina), nenhum trecho de código
- * descompilado nem string do executável.
+ * Regras do que NÃO entra aqui: nada que ajude a obter o jogo (links, nomes de release, pastas),
+ * nenhum dado pessoal (emails, usuários, caminhos de máquina), nenhum trecho de código descompilado
+ * nem string do executável, nada sob NDA (só o que o PLANO.md já parafraseia), e poucos RVAs.
  */
 
 export type Status =
@@ -67,6 +69,8 @@ export interface PhaseItem {
 export interface PhaseBlock {
   phase: string
   title: string
+  /** sequencial / paralela, como no plano */
+  mode: string
   items: PhaseItem[]
 }
 
@@ -74,13 +78,13 @@ export interface PhaseBlock {
 
 export const prd = {
   meta: {
-    project: 'victory-native',
-    docTitle: 'PRD — victory-native',
-    updatedAt: '2026-11-29',
+    project: 'Porto',
+    docTitle: 'PRD — Porto, o port nativo',
+    updatedAt: '2026-11-30',
     updateNote:
-      'Fase 1 concluída; Fase 2 em execução (2.1 em validação); desenho da Fase 3 entregue.',
-    referenceMachine: 'Ryzen 7 5700X · Radeon RX 9060 XT 16 GB · 64 GB de RAM',
-    license: 'GPL-3.0 (herdada do VIctory)',
+      'Nasceu o Porto (Fases 0–7); 2.1 validado; cortes na tradução por draw encerrados.',
+    referenceMachine: 'Ryzen 7 5700X · Radeon RX 9060 XT 16 GB · 64 GB de RAM DDR4-2933',
+    license: 'GPL-3.0 (como o VIctory)',
   },
 
   links: {
@@ -89,7 +93,7 @@ export const prd = {
   },
 
   legalNotice:
-    'O projeto **não distribui o jogo** nem nenhum arquivo dele, e não tem ligação com o desenvolvedor ou a editora. Para rodar, cada pessoa precisa da **sua própria cópia**. O repositório é privado: quem quer contribuir entra pelo Discord.',
+    'O projeto **não distribui o jogo** nem nenhum arquivo dele, nem executável modificado, e não tem ligação com o desenvolvedor ou a editora. Para rodar, cada pessoa precisa da **sua própria cópia**. Os repositórios são privados: quem quer contribuir entra pelo Discord.',
 
   evidenceLegend: [
     { kind: 'medido' as Evidence, text: 'saiu de um run medido no jogo, com log' },
@@ -103,56 +107,109 @@ export const prd = {
   // =============================================================================================
   overview: {
     hero: {
-      eyebrow: 'Documento de produto · atualizado com cada PR',
-      title: 'Um jogo de console rodando no PC sem fingir que o PC é um console.',
+      eyebrow: 'Documento de produto · atualizado a cada PR que muda o plano',
+      title: 'Um jogo de console rodando nativo no PC, sem fingir que o PC é um console.',
       lead:
-        'O victory-native roda no Windows a build de Xbox Series de um jogo de mundo aberto, a partir dos arquivos que cada pessoa já tem. É uma camada de compatibilidade em Rust e D3D12, fork do VIctory (GPL-3.0).',
+        'O **Porto** é o port nativo da build de Xbox Series de um jogo de mundo aberto, a partir dos arquivos que cada pessoa já tem. Ele nasce do victory-native (fork do VIctory, GPL-3.0, em Rust e D3D12) e troca a emulação por um **backend nativo**: o motor do jogo passa a falar direto com o PC.',
     },
 
     oneLiner:
-      'O código do jogo já roda direto na CPU do PC. O que pesa é a nossa camada fingindo que o PC tem a memória única do console. O projeto agora descobre, por engenharia reversa, onde cada pedaço de memória deve morar no PC, para parar de fingir.',
+      'O código do jogo já roda direto na CPU do PC. O que pesa é a camada que finge, desenho a desenho, que o PC tem a memória única do console. O Porto engancha as funções do próprio motor e faz o trabalho do jeito do PC.',
 
     problem: {
       title: 'Por que um jogo de console pesa tanto no PC',
       paragraphs: [
         'No console, o processador e a placa de vídeo usam **a mesma memória**. É como duas pessoas trabalhando na mesma mesa: o que uma escreve, a outra já vê.',
         'No PC são **duas mesas em salas diferentes**: a RAM, do processador, e a VRAM, da placa de vídeo, ligadas por um corredor. O jogo foi escrito achando que existe uma mesa só.',
-        'Para ele funcionar, a nossa camada vira um carregador: **vigia** o que muda numa mesa, **leva cópias** pelo corredor nos dois sentidos e, a cada desenho, **confere** se cada referência ainda vale. Ela faz tudo isso porque não sabe a intenção do jogo e trata tudo como se pudesse ter mudado.',
-        'Esse trabalho de carregador é o peso. O código do próprio jogo é só **~30–35 % da CPU** do processo.',
+        'Para ele funcionar, a camada de emulação vira um carregador: **vigia** o que muda numa mesa, **leva cópias** pelo corredor nos dois sentidos e, a cada desenho, **confere** se cada referência ainda vale.',
+        'Esse trabalho de carregador é o peso. O código do próprio jogo é só **~30–35 % da CPU** do processo, e o custo cresce em linha reta com o número de desenhos da cena.',
       ],
       console: {
         label: 'Console',
         caption: 'uma memória para CPU e GPU',
       },
       pc: {
-        label: 'PC',
+        label: 'PC (hoje, emulando)',
         caption: 'RAM e VRAM separadas; a camada copia entre elas',
       },
       facts: [
         { value: '~75 MB', text: 'copiados para a placa a cada frame (no console: zero)', evidence: 'medido' as Evidence },
-        { value: '~27 ms', text: 'por frame gastos em cópias, para a placa e de volta', evidence: 'medido' as Evidence },
-        { value: '~26,5 GB', text: 'de RAM privada no processo; o console dá ao jogo cerca de 8 a 13 GB', evidence: 'medido' as Evidence },
+        { value: '~27 ms', text: 'por frame de trabalho em cópias, para a placa e de volta', evidence: 'medido' as Evidence },
+        { value: '~8–12 fps', text: 'no centro da cidade (10–12 mil desenhos; relato + escala medida); ~15–16 na cena de referência', evidence: 'medido' as Evidence },
       ],
+    },
+
+    truths: {
+      title: 'As três verdades do console',
+      intro:
+        'No console, três coisas são verdade ao mesmo tempo. Na emulação, cada um dos ~15 encaixes de cada desenho paga por cada uma delas. O custo ao lado é a soma por frame nos 4 workers da tradução.',
+      items: [
+        {
+          n: '1',
+          title: 'A ficha da textura é o próprio dado do hardware',
+          text: 'O jogo escreve os bytes que dizem à placa onde está cada textura e como lê-la, e pronto: não há driver no meio. No PC essa ficha (o descritor) é um objeto do driver, que precisa ser criado.',
+          cost: '36,6 ms',
+          costLabel: 'montando fichas a cada desenho',
+        },
+        {
+          n: '2',
+          title: 'O endereço da CPU é o endereço da GPU',
+          text: 'Processador e placa enxergam a mesma memória no mesmo endereço. No PC a placa tem memória própria, então a camada precisa conferir se a cópia dela está em dia.',
+          cost: '22,5 ms',
+          costLabel: 'conferindo se a cópia na placa está em dia',
+        },
+        {
+          n: '3',
+          title: 'Não há nada para manter vivo',
+          text: 'A memória simplesmente existe, e o próprio jogo espera a placa terminar antes de soltar algo. No PC um recurso pode morrer no meio do caminho, então a camada segura cada um enquanto a lista roda.',
+          cost: '30,5 ms',
+          costLabel: 'segurando recursos vivos, com trava',
+        },
+      ],
+      conclusion:
+        'Mais um fato decisivo: os 32 bytes que o jogo copia para as tabelas **não são descritores de hardware**, e sim registros da nossa camada. Por isso copiar bytes do console para a placa do PC nunca foi uma opção. **O caminho é o motor criar recursos e descritores de PC de verdade**, uma vez, e não a cada desenho.',
+      source: 'PLANO.md §1.3 e §2 (sonda F3.0)',
+    },
+
+    oneCopy: {
+      title: 'Memória: uma cópia só',
+      paragraphs: [
+        'Hoje cada byte existe **duas ou três vezes**. O jogo exige ponteiros de CPU nos endereços que pediu, então recebe páginas da RAM. A placa não usa essas páginas na velocidade dela; a camada mantém cópias (uma na memória do sistema que a placa enxerga, outra na VRAM) e copia de volta o que a placa escreve.',
+        'No Porto, **cada pedaço de memória mora num lugar só**, escolhido por quem usa: o que só a placa usa vai para a VRAM, sem página na RAM; o que o jogo só escreve e a placa lê fica num lugar que os dois enxergam, sem cópia; o que o processador lê fica na RAM, usado no lugar.',
+      ],
+      rows: [
+        { value: '~26,5–27 GB', label: 'RAM privada do processo hoje (jogo + cópias nossas)', evidence: 'medido' as Evidence },
+        { value: '~5,9 GB', label: 'dela são texturas que também estão na VRAM', evidence: 'medido' as Evidence },
+        { value: '~9 GB', label: 'dela são cópias que a placa lê pelo barramento', evidence: 'medido' as Evidence },
+        { value: '~8–8,6 GB', label: 'o que o console (Series S) dá ao jogo, pela documentação', evidence: undefined as Evidence | undefined },
+        { value: '~10–13 GB', label: 'alvo de RAM privada no Porto, a medir passo a passo', evidence: 'estimado' as Evidence },
+      ],
+      source: 'PLANO.md §6',
     },
 
     goals: {
       title: 'A meta',
-      intro: 'Três metas, nesta ordem. Nenhuma tem data: cada passo só conta depois de medido.',
+      intro: 'Nenhuma tem data: cada passo só conta depois de medido.',
       items: [
         {
-          horizon: 'Curto prazo',
-          value: '20 fps',
-          text: 'estáveis na cena de referência, o que pede ~50 ms por frame. Hoje estamos em ~65 ms.',
+          horizon: 'O objetivo',
+          value: 'Nativo',
+          text: 'o jogo rodar **nativo no PC**: sem emular a memória unificada do console e sem tradução a cada desenho.',
         },
         {
-          horizon: 'Longo prazo',
-          value: '30 fps',
-          text: 'reais, com frametime regular (33,3 ms), **sem frame generation**. Quadro gerado não conta como desempenho.',
+          horizon: 'Hardware',
+          value: 'Qualquer GPU',
+          text: 'AMD, NVIDIA ou Intel. Recurso exclusivo de um fabricante só como acelerador opcional, nunca como requisito. PCs menores (16 GB de RAM com placa de 8 GB, e placas de 6 GB) provados em máquinas de verdade.',
         },
         {
-          horizon: 'PCs menores',
-          value: '32 GB · 6 GB',
-          text: 'rodar com 32 GB de RAM e placas de vídeo de 6 GB, e não só na máquina de referência.',
+          horizon: 'Ritmo',
+          value: '30 fps travados',
+          text: 'reais, a 33,3 ms por frame. O jogo é feito para 30 e a física depende disso.',
+        },
+        {
+          horizon: 'Por cima, opcional',
+          value: 'FG · upscalers',
+          text: 'frame generation (FSR 4, DLSS), upscalers, Reflex e Anti-Lag 2 são extras. **Nunca a muleta para chegar aos 30.**',
         },
       ],
     },
@@ -160,116 +217,95 @@ export const prd = {
     status: {
       title: 'Em que pé estamos',
       intro:
-        'Números da cena de referência (o personagem andando em círculos na rua, a partir de um save fixo) na máquina de referência. Cada cartão diz se o número é medido ou estimado.',
+        'Números da cena de referência (o personagem andando em círculos na rua, a partir de um save fixo) na máquina de referência, ainda pela emulação do victory-native. Cada cartão diz se o número é medido ou estimado.',
+      changes: {
+        title: 'O que mudou desde a última versão',
+        items: [
+          '**Nasceu o Porto:** repositório novo e privado, com o plano inteiro em fases de 0 a 7. O victory-native fica como referência, com as medições e a engenharia reversa.',
+          '**2.1 validado:** os buffers que só os shaders escrevem ficam na placa. Cópia de volta de 5 para 0,6 MB por frame, **+1 a +1,5 fps**. PR em preparação.',
+          '**Cortes na tradução por draw encerrados:** um dia inteiro de cortes ficou dentro do ruído. Paramos de otimizar a emulação; o ganho vem de mudar o modelo.',
+          '**A engenharia reversa entregou** a camada de dispositivo do motor, os recursos, os descritores e o mapa da memória.',
+        ],
+      },
       stats: [
         {
           label: 'fps hoje na cena de referência',
           value: '~15–16',
           unit: 'fps',
-          detail: '~65 ms por frame. Build de jogar (`main`): 15,3 fps num run de 180 s; 14,9–16,4 fps nos runs de 300 s da linha de base.',
+          detail: '61–66 ms por frame, na `main` do victory-native com o corte da cauda (D3). Andando reto: ~19–20 fps.',
           evidence: 'medido',
-          source: 'maratona-nativo.md (log188–198, log210)',
+          source: 'PLANO.md §1.1',
         },
         {
           label: 'Frames acima de 100 ms',
-          value: '0,2–1,2',
+          value: '~0,2–1',
           unit: '%',
-          detail: 'com o corte da cauda (D3), contra 2,3–30,1 % antes. Nenhum dos 3 runs de validação caiu no estado ruim.',
+          detail: 'com o corte da cauda (D3), contra 2–33 % antes. O estado ruim sumiu em ~2.100 s de cena.',
           evidence: 'medido',
-          source: 'CAUDA-ESTUDO.md, RELATORIO-2026-11-29.md',
+          source: 'PLANO.md §1.1 e §1.2',
         },
         {
-          label: 'Cópias por frame',
-          value: '~75 + ~5',
-          unit: 'MB',
-          detail: '~75 MB sobem para a placa e ~5 MB voltam, ~27 ms por frame. A Fase 2 quer levar isso para perto de zero.',
+          label: 'Cópia de volta com o 2.1',
+          value: '0,6',
+          unit: 'MB/frame',
+          detail: 'antes ~5 MB/frame (~11 → ~7 ms). fps +1 a +1,5; tradução −4 a −7 %; RAM igual.',
           evidence: 'medido',
-          source: 'maratona-nativo.md (linha de base N1)',
+          source: 'PLANO.md §1.2',
         },
         {
           label: 'RAM privada do processo',
-          value: '~26,5',
+          value: '~26,5–27',
           unit: 'GB',
-          detail: 'O alvo em debate para a Fase 2 é ficar abaixo de 16 GB. É alvo, não medição.',
+          detail: 'working set ~21 GB. O alvo do Porto é ~10–13 GB; é estimativa, não medição.',
           evidence: 'medido',
-          source: 'maratona-nativo.md (N1), PLANO-RE-E-NATIVO.md',
+          source: 'PLANO.md §1.1 e §6',
         },
       ] as Stat[],
       done: {
         title: 'Já resolvido',
         items: [
-          '**Travadas longas contidas:** o estado em que as chamadas de memória ao Windows ficavam ~20× mais lentas sumiu nos runs de validação (D2/D3). Já está na build de jogar.',
+          '**Travadas longas contidas (D2/D3):** as chamadas de memória ao Windows ficavam ~20× mais lentas; cortar as chamadas eliminou o estado ruim e tirou ~4 GB de RAM.',
           '**Rastro em volta dos objetos** (um frame antigo congelado na imagem): causa achada e corrigida.',
-          '**Engenharia reversa da Fase 1 concluída:** 13 pools de memória mapeados, com quem escreve e quem lê cada um, de onde vem cada MB copiado e de onde vêm as travadas.',
+          '**2.1, pool de buffers só da placa:** validado, PR em preparação.',
+          '**Engenharia reversa:** camada de dispositivo, recursos, descritores, memória (13 pools) e streaming mapeados.',
         ],
       },
       doing: {
         title: 'Em andamento',
         items: [
-          '**Fase 2, passo 2.1:** os buffers que só os shaders escrevem ficam na placa. Primeiro ganho de fps da Fase 2 (~+5–10 %), **ainda não validado**: falta a guarda de segurança ativa, as folhas de capturas e o terceiro par de runs.',
-          '**Fase 3 (bindless direto):** desenho entregue; a sonda que decide a viabilidade está rodando.',
+          '**Fase 0 do Porto:** repositório e regras criados; a seguir, importar a base do VIctory com o jogo rodando pela reserva exatamente como hoje.',
+          '**Fase 1 (engenharia reversa dirigida):** em boa parte já feita no victory-native; as perguntas que faltam rodam em paralelo.',
         ],
       },
       paused: {
-        title: 'Pausado',
+        title: 'Esperando a vez (Fase 6)',
         items: [
-          '**Pele que escurece** depois de alguns minutos (intermitente): correção escrita, ainda não compilada nem testada.',
-          '**Crash intermitente na carga:** suspeito principal é um overlay de terceiros injetando trabalho na fila da placa. Teste barato planejado.',
+          '**Pele que escurece** depois de alguns minutos: causa provável achada, correção escrita, falta validar.',
+          '**Crash intermitente na carga:** suspeito principal é um overlay de terceiros injetando trabalho na fila da placa. Teste: 12 cargas curtas sem ele.',
         ],
       },
       learned: {
-        title: 'Testado e descartado',
+        title: 'Testado e encerrado',
         items: [
+          '**Cortes na tradução por draw** (views únicas, tabela de índices, cache de descritores e outros): corretos, sem ganho.',
           '**Cache em disco das texturas decodificadas:** correto, sem ganho mensurável. A decodificação já custa pouco.',
-          '**Cortes dentro da camada atual (M8):** corretos, sem ganho. Foi o que mostrou que o caminho é a engenharia reversa.',
         ],
       },
     },
 
     phases: {
-      title: 'As fases',
-      intro: 'Cada fase só começa com a anterior medida. Datas não são prometidas.',
+      title: 'As fases do Porto',
+      intro:
+        'Oito fases. Algumas são sequenciais (o caminho crítico), outras correm em paralelo desde já. Nenhuma tem data prometida.',
       items: [
-        {
-          id: 'f0',
-          name: 'Fase 0',
-          title: 'Fechar o que estava quase pronto',
-          status: 'pausado',
-          summary: 'Pausada para dar lugar à engenharia reversa. O corte das travadas (D3) entrou na build de jogar; pele e crash de carga esperam.',
-          plain: 'Arrumar a casa antes da mudança.',
-        },
-        {
-          id: 'f1',
-          name: 'Fase 1',
-          title: 'Mapa da intenção do jogo',
-          status: 'concluido',
-          summary: 'Repositório novo e engenharia reversa: memória, anel por frame, descritores, streaming, remapeamentos e a camada de dispositivo do motor.',
-          plain: 'Descobrir o que o jogo faz com cada pedaço de memória.',
-        },
-        {
-          id: 'f2',
-          name: 'Fase 2',
-          title: 'Memória dividida por intenção',
-          status: 'andamento',
-          summary: 'Cada pool vai para o seu lugar no PC. Onde se espera o maior ganho em RAM, cópias e travadas.',
-          plain: 'Pôr cada coisa na mesa certa e parar de carregar cópias.',
-        },
-        {
-          id: 'f3',
-          name: 'Fase 3',
-          title: 'Descritores sem resolver a cada draw',
-          status: 'andamento',
-          summary: 'Desenho entregue e sonda de viabilidade rodando. Os shaders passam a indexar direto um heap espelho; a resolução por draw deixa de existir. A fase do ganho de CPU.',
-          plain: 'Parar de conferir cada referência a cada desenho.',
-        },
-        {
-          id: 'f4',
-          name: 'Fase 4',
-          title: 'Backend próprio no motor',
-          status: 'planejado',
-          summary: 'Viável, mas caro (60–70 ganchos). Só depois das Fases 2 e 3. Aqui entra o Vulkan.',
-          plain: 'Falar direto com o motor do jogo, sem traduzir.',
-        },
+        { id: 'f0', name: 'Fase 0', title: 'Fundação', status: 'andamento', summary: 'Repositório e regras; importar a base do VIctory; medição padrão.', plain: 'Montar a oficina.' },
+        { id: 'f1', name: 'Fase 1', title: 'Engenharia reversa dirigida', status: 'andamento', summary: 'Em boa parte feita no victory-native; o resto em paralelo.', plain: 'Entender o motor por dentro.' },
+        { id: 'f2', name: 'Fase 2', title: 'Infraestrutura de ganchos', status: 'planejado', summary: 'Trocar funções do motor por funções nossas, com conferência de bytes e modo híbrido.', plain: 'As tomadas onde ligamos o nosso código.' },
+        { id: 'f3', name: 'Fase 3', title: 'Memória por intenção', status: 'planejado', summary: 'Uma cópia só de cada coisa. O maior ganho de RAM e o fim das travadas na raiz.', plain: 'Cada coisa na mesa certa.' },
+        { id: 'f4', name: 'Fase 4', title: 'Recursos, descritores e comandos nativos', status: 'planejado', summary: 'A espinha: o motor cria recursos de PC e grava comandos direto, passe a passe.', plain: 'O motor falando direto com a placa.' },
+        { id: 'f5', name: 'Fase 5', title: 'Frame, 30 fps e recursos de PC', status: 'planejado', summary: 'Ritmo de 30 fps; FSR 4, DLSS, frame generation, Reflex, Anti-Lag 2. Pode começar já.', plain: 'Os extras do PC, por cima.' },
+        { id: 'f6', name: 'Fase 6', title: 'Estabilidade e herança', status: 'planejado', summary: 'Crash de carga, pele que escurece, a mesma cena em AMD, NVIDIA e Intel.', plain: 'Fechar os defeitos antigos.' },
+        { id: 'f7', name: 'Fase 7', title: 'Ferramenta para o usuário', status: 'planejado', summary: 'Um instalador que confere a cópia de cada um e aplica tudo. Nada do jogo é distribuído.', plain: 'Fácil de rodar na sua máquina.' },
       ] as Phase[],
     },
 
@@ -279,15 +315,15 @@ export const prd = {
       steps: [
         {
           title: 'Engenharia reversa',
-          text: 'Perguntas medidas ao executável: quem escreve cada memória, quem lê, com que frequência. Cada resposta leva nível de evidência A, B ou C.',
+          text: 'Perguntas dirigidas ao motor: quem cria cada recurso, quem escreve cada memória, onde o frame é montado. Cada resposta leva nível de evidência A, B ou C.',
         },
         {
           title: 'Medir',
-          text: 'Sempre a mesma cena, com o save reposto, e uma linha de base antes de mudar qualquer coisa.',
+          text: 'Sempre a mesma cena, com o pacote do benchmark, e sempre contra um controle da `main` na mesma máquina.',
         },
         {
-          title: 'Mudar uma coisa por vez',
-          text: 'Cada mudança fica atrás de uma chave desligada por padrão. O caminho antigo continua intacto ao lado.',
+          title: 'Mudar um subsistema por vez',
+          text: 'Cada parte nativa fica atrás de uma chave desligada; a emulação antiga fica de reserva ao lado, e o jogo roda o tempo todo.',
         },
         {
           title: 'Validar',
@@ -299,30 +335,30 @@ export const prd = {
     team: {
       title: 'Quem faz',
       text:
-        'Um mantenedor e colaboradores voluntários da comunidade de uma live, com agentes de IA ajudando no código, nas sondas e na análise dos logs. Agente de IA não aprova o próprio PR: toda mudança passa por revisão de uma pessoa e por medição.',
+        'Um mantenedor e colaboradores voluntários da comunidade de uma live (o plano foi escrito para 40+ pessoas com hardware diferente), com agentes de IA ajudando no código, nas sondas e na análise. Merge só pelo mantenedor; agente de IA não aprova o próprio PR.',
     },
 
     community: {
       title: 'Como ajudar',
       intro:
-        'O repositório é privado. O caminho para contribuir é o Discord: lá a gente combina quem pega cada tarefa, para duas pessoas não mexerem no mesmo arquivo.',
+        'Os repositórios são privados. O caminho para contribuir é o Discord: lá a gente combina quem pega cada tarefa, para duas pessoas não mexerem no mesmo arquivo.',
       ways: [
-        { title: 'Código', text: 'Rust e D3D12: os passos da Fase 2 e da Fase 3, sondas e ferramentas de medição.' },
-        { title: 'Engenharia reversa', text: 'Responder perguntas sobre o executável, sempre com nível de evidência e sem colar código dele.' },
-        { title: 'Medição e testes', text: 'Rodar A/B na cena de referência com a sua cópia do jogo e mandar os números.' },
-        { title: 'Olho na imagem', text: 'Conferir folhas de capturas atrás de defeitos que só aparecem depois de minutos.' },
+        { title: 'Engenharia reversa', text: 'Responder perguntas sobre o motor com a sua cópia do jogo, sempre com nível de evidência e sem colar código dele.' },
+        { title: 'Rust e gráficos', text: 'Ganchos, modelo do motor, memória e o backend D3D12: a espinha do Porto.' },
+        { title: 'Recursos de PC', text: 'FSR 4, DLSS, frame generation, Reflex e Anti-Lag 2, como opcionais.' },
+        { title: 'Medição e compatibilidade', text: 'Rodar o benchmark na sua máquina. Quanto mais variado o hardware (CPUs, placas AMD, NVIDIA e Intel, pouca RAM), melhor.' },
       ],
     },
 
     glossary: {
       title: 'Glossário rápido',
       items: [
-        { term: 'fps / frametime', text: 'quadros por segundo / quanto tempo leva cada quadro. 20 fps = 50 ms; 30 fps = 33,3 ms.' },
-        { term: 'Cauda', text: 'os quadros muito lentos (acima de 100 ms) que viram travadas, mesmo com a média boa.' },
-        { term: 'Camada de tradução', text: 'a parte nossa que converte o que o jogo pede à placa do console em chamadas D3D12 do PC.' },
-        { term: 'Pool', text: 'um bloco de memória que o jogo reserva para um uso, como texturas ou buffers.' },
+        { term: 'fps / frametime', text: 'quadros por segundo / quanto tempo leva cada quadro. 30 fps = 33,3 ms.' },
+        { term: 'Nativo', text: 'o motor do jogo fala direto com o PC, sem uma camada fingindo ser o console a cada desenho.' },
+        { term: 'Gancho', text: 'trocar, na memória e na hora da carga, uma função do motor por uma nossa. O arquivo do jogo nunca é alterado.' },
+        { term: 'Reserva', text: 'a emulação antiga, mantida ao lado enquanto cada parte não fica nativa. Assim o jogo roda o tempo todo.' },
         { term: 'Descritor', text: 'uma "ficha" que diz à placa onde está um recurso e como lê-lo.' },
-        { term: 'Chave VICTORY_*', text: 'um interruptor que liga uma mudança nova; vem desligado até o A/B provar ganho.' },
+        { term: 'Cauda', text: 'os quadros muito lentos (acima de 100 ms) que viram travadas, mesmo com a média boa.' },
         { term: 'A/B', text: 'runs alternados com e sem a mudança, na mesma cena, para separar ganho de ruído.' },
         { term: 'Frame generation', text: 'quadros inventados entre os reais. Deixa a imagem mais fluida, mas não conta como desempenho aqui.' },
       ],
@@ -334,42 +370,69 @@ export const prd = {
   // =============================================================================================
   advanced: {
     intro:
-      'Para quem quer desenvolver ou acompanhar a fundo. Números da máquina de referência, na cena de referência, salvo indicação. Os documentos citados estão em `docs/native/` no repositório.',
+      'Para quem quer desenvolver ou acompanhar a fundo. A fonte é o `PLANO.md` do Porto; as medições e a engenharia reversa vêm do victory-native (`docs/native/`). Números da máquina de referência, na cena de referência, salvo indicação.',
+
+    approach: {
+      title: 'Abordagem',
+      intro:
+        'Um processo só, código do jogo nativo na CPU, e as funções do próprio motor como fronteira. Decisões tomadas; só se reabrem com dado novo.',
+      items: [
+        {
+          title: 'Um processo, nada alterado no disco',
+          text: 'O nosso executável lê o do jogo e o carrega na própria memória, fazendo o papel do carregador do Windows. As "DLLs do console" (memória, arquivos, DirectStorage, threads, gráficos) são funções nossas, chamadas no mesmo processo.',
+        },
+        {
+          title: 'Patch em memória primeiro',
+          text: 'Na carga, trocamos funções do motor por funções nossas: alocadores, criação de recursos e descritores, flush de estado, draw, dispatch, barreiras, submissão. **Enganchamos onde a lógica é consumida** (o flush antes de cada draw), não onde é produzida.',
+        },
+        {
+          title: 'Executável modificado só se precisar',
+          text: 'Se algo só puder ser resolvido mudando código espalhado em muitos lugares, entra um executável modificado **gerado na máquina de cada usuário**. Recompilação completa só se for indispensável: o código já é x86-64 e roda nativo.',
+        },
+        {
+          title: 'Nada do jogo distribuído, nunca',
+          text: 'Nem executável, nem executável modificado, nem assets, nem código descompilado. Se um dia distribuirmos algo, será uma ferramenta que cada usuário roda na própria cópia.',
+        },
+        {
+          title: 'Amarrado à build, com conferência',
+          text: 'O executável é identificado por hash na carga e cada gancho confere os bytes originais do lugar. Build diferente, ganchos desligados. Assinaturas de bytes reduzem o custo de portar para outra versão.',
+        },
+        {
+          title: 'D3D12 agora, Vulkan depois',
+          text: 'O backend nasce em D3D12 padrão (Shader Model 6.6). O Vulkan entra como segundo backend quando valer.',
+        },
+      ],
+    },
 
     architecture: {
       title: 'Arquitetura',
       intro:
-        'Não há recompilação de CPU: o executável x86-64 do console roda dentro do nosso processo. Tudo o que ele pede à plataforma e à placa de vídeo passa por nós.',
+        'Quatro camadas e uma reserva. A reserva é a emulação do VIctory: cada subsistema sai dela quando a folha de capturas bate, e o jogo roda o tempo todo (modo híbrido, uma chave por subsistema).',
       layers: [
         {
-          name: 'Carregador',
-          crate: 'victory-loader',
-          text: 'carrega a imagem x86-64 original do jogo e a executa nativamente no nosso processo.',
+          name: 'Base',
+          crate: 'reaproveitada do VIctory',
+          text: 'carregador (`victory-loader`, `victory-pe`), serviços do sistema (`victory-hle`: arquivos, threads, DirectStorage, memória, rede bloqueada), tradutor de shaders e cache (`victory-shader`, `victory-pipeline`), formatos (`victory-formats`), identidades da build (`victory-game`). Cópia com atribuição, GPL-3.0.',
         },
         {
-          name: 'HLE (serviços do sistema)',
-          crate: 'victory-hle',
-          text: 'a nossa implementação da API de sistema do Xbox que o jogo importa: memória, threads, arquivos, DirectStorage.',
+          name: 'Ganchos',
+          crate: 'nova',
+          text: 'tabela declarativa de funções do motor (endereço, bytes esperados, convenção de chamada, a nossa versão, chave por subsistema); conferência na carga; trampolim para a original; telemetria por gancho.',
         },
         {
-          name: 'Camada de tradução gráfica',
-          crate: 'victory-gpu',
-          text: 'traduz as listas de comandos D3D12 do console e a memória da GPU para o D3D12 do PC. As chamadas são anotadas nas threads do jogo e traduzidas por 4 workers nossos; uma thread nossa prepara a submissão; o `sync_heaps` espelha os descritores numa thread própria. **É aqui que está o peso.**',
+          name: 'Modelo do motor',
+          crate: 'nova',
+          text: 'as estruturas do motor em Rust, só os campos que usamos (objeto de recurso, contexto por thread, registro de descritor, pedaço do anel), com offsets por build vindos da engenharia reversa.',
         },
         {
-          name: 'Tradutor de shaders',
-          crate: 'victory-shader',
-          text: 'converte os shaders do console (DXBC/DXIL e GFX10 pré-compilado) para shaders do PC, uma vez, num cache versionado. Não custa por frame; `victory shaders` e `victory warm --used` preparam tudo antes de medir.',
+          name: 'Backend nativo',
+          crate: 'nova · o "motor novo"',
+          text: 'memória por intenção; recursos e descritores de PC; gravador de comandos a partir do flush, draw e dispatch do motor; barreiras de verdade; filas e fences; apresentação a 30 fps; upscalers e frame generation. **É aqui que o peso some.**',
         },
         {
-          name: 'Pipeline offline e formatos',
-          crate: 'victory-pipeline · victory-formats',
-          text: 'conversão dos dados do próprio usuário para formatos do PC, com cache por conteúdo; layouts de textura e texturas comprimidas (BCPack).',
-        },
-        {
-          name: 'Camada de dispositivo do motor',
-          crate: 'alvo da Fase 4',
-          text: 'mapeada na Fase 1: um contexto por thread com cache de estado e máscara de sujos; só ~35 funções do contexto gráfico e ~10 do compute assíncrono chamam a command list. O motor liga buffers por endereço de GPU cru e copia ele mesmo descritores de 32 bytes, então um backend aqui herdaria os problemas de memória e descritores.',
+          name: 'Reserva',
+          crate: 'mantida até sair',
+          text: 'a emulação do VIctory (`victory-gpu`), para tudo que ainda não for nativo. Sem ela, o jogo ficaria sem imagem por semanas.',
         },
       ],
     },
@@ -377,79 +440,75 @@ export const prd = {
     diagnosis: {
       title: 'Diagnóstico',
       intro:
-        'Onde o tempo e a memória estão hoje. O ponto central: **o frame é ditado pelos 4 workers da tradução.** Cortes em outras threads melhoram RAM e travadas, mas só viram fps se liberarem CPU para eles.',
+        'Onde o tempo e a memória estão hoje, pela emulação. O ponto central: **o custo cresce em linha reta com os desenhos** e o frame é ditado pelos 4 workers da tradução; o próximo limite é a thread de submissão.',
       stats: [
         {
           label: 'CPU do código do jogo',
           value: '~30–35',
           unit: '%',
-          detail: 'do processo. A nossa camada é ~64 % (trace WPR).',
+          detail: 'do processo. O resto é a nossa camada.',
           evidence: 'medido',
-          source: 'PLANO-RE-E-NATIVO.md',
+          source: 'PLANO.md §1.1',
         },
         {
           label: 'Workers da tradução',
           value: '~63',
           unit: 'ms cada',
-          detail: '4 workers, 84–87 % do frame. É o recurso apertado.',
+          detail: '4 workers, 84–87 % do frame. ~240–260 thread-ms; ~6,2–6,7 µs × ~38 mil chamadas.',
           evidence: 'medido',
-          source: 'maratona-nativo.md (log168, log192)',
+          source: 'PLANO.md §1.1',
         },
         {
-          label: 'Tradução por frame',
-          value: '~240–260',
-          unit: 'thread-ms',
-          detail: '~6,2–6,7 µs por chamada × ~38 mil chamadas. Para 20 fps, precisa cair ~20 %.',
+          label: 'Custo por desenho',
+          value: '~40–45',
+          unit: 'µs de CPU',
+          detail: '≈ 7 chamadas × 6,5 µs; ~10 µs de relógio nos 4 workers. 6 mil desenhos ≈ 60 ms; 12 mil ≈ 120 ms.',
           evidence: 'medido',
-          source: 'RELATORIO-2026-11-29.md, OPTIMIZATION-LOG.md',
+          source: 'PLANO.md §1.1',
         },
         {
-          label: '`sync_heaps`',
-          value: '12,9–13,4',
+          label: 'Thread de submissão',
+          value: '~43',
           unit: 'ms/frame',
-          detail: 'numa thread própria; a submissão espera só ~1 ms por frame por ele.',
+          detail: 'o próximo limite, depois dos workers.',
           evidence: 'medido',
-          source: 're/R9-DESCRITORES.md, maratona-nativo.md',
+          source: 'PLANO.md §1.1',
         },
         {
           label: 'GPU ocupada',
-          value: '~40–43',
+          value: '~43',
           unit: '%',
-          detail: 'fica parada ~25 ms por frame esperando a submissão. Não é o gargalo.',
+          detail: 'não é o gargalo: a placa espera a CPU.',
           evidence: 'medido',
-          source: 'OPTIMIZATION-LOG.md (log151), RELATORIO-2026-11-29.md',
+          source: 'PLANO.md §1.1',
         },
         {
-          label: 'Texturas duplicadas',
-          value: '~5,9',
+          label: 'Memória de vídeo',
+          value: '~10 + ~13',
           unit: 'GB',
-          detail: 'da RAM privada são texturas que também existem na VRAM.',
+          detail: '~10 GB na placa e ~13 GB de memória do sistema que a placa lê.',
           evidence: 'medido',
-          source: 're/R10-STREAMING.md (log201)',
+          source: 'PLANO.md §1.1',
         },
       ] as Stat[],
       profile: {
-        title: 'Para onde vai a CPU dos workers',
+        title: 'Para onde vai o tempo de cada desenho',
         intro:
-          'Perfil por função (amostrador, build de diagnóstico). Fatia da CPU dos 4 workers. Os itens se sobrepõem: `write_fresh_table_slot` e `make_listed_in` estão dentro de `State::tables`.',
+          'Sonda F3.0, por frame, somando os 4 workers. Cada passo existe por causa de uma das três verdades do console que o PC não tem.',
         evidence: 'medido' as Evidence,
-        source: 'OPTIMIZATION-LOG.md (log158/159), maratona-nativo.md',
+        source: 'PLANO.md §1.3',
         bars: [
-          { label: 'State::tables (montar tabelas de descritores)', value: 65.5, display: '~65 %' },
-          { label: 'write_fresh_table_slot', value: 41, display: '~40–42 %' },
-          { label: 'driver (D3D12Core, driver da AMD, d3d12)', value: 27, display: '~27 %' },
-          { label: 'make_listed_in', value: 25, display: '~25 %' },
-          { label: 'readable + shadow::find (resolver cada entrada)', value: 19.5, display: '~19–20 %' },
-          { label: 'keep_ref', value: 11, display: '~10–12 %' },
-          { label: 'criar views', value: 7, display: '~7 %' },
+          { label: 'montar os slots de descritor (o descritor do PC é objeto do driver)', value: 36.6, display: '36,6 ms' },
+          { label: 'segurar o recurso vivo enquanto a lista roda (no PC ele pode morrer)', value: 30.5, display: '30,5 ms' },
+          { label: 'conferir se a cópia na placa está em dia (buffers 10,4 + texturas 9,3 + estado 2,8)', value: 22.5, display: '22,5 ms' },
         ],
         conclusion:
-          '**O custo é resolver e contabilizar cada entrada a cada draw, não criar ou copiar descritores.** Dois cortes grandes que tiraram criação e cópia (M8.1, M8.2) não baixaram o custo por chamada.',
+          'Total medido: **89,6 ms, 35 % do tempo dos workers**; o resto é contabilidade da tradução. Dos 36,6 ms de descritores, 26,8 ms são registros que mudaram. Nada disso existe quando o motor cria recursos e descritores de PC uma vez.',
       },
       baseline: {
         id: 'n1',
-        title: 'Linha de base da Fase 2 (N1)',
-        intro: 'O "antes" de tudo o que a Fase 2 promete mudar. Cena da rua, 300 s (log198: 12 min).',
+        title: 'Linha de base (N1, victory-native)',
+        intro: 'O "antes" medido de tudo o que a memória por intenção promete mudar. Cena da rua, 300 s (log198: 12 min).',
         evidence: 'medido',
         columns: ['Run', 'Build', 'fps', 'MB/f p/ placa', 'MB/f de volta', 'ms cópias', 'ms volta', 'mapeam./f', 'µs/cham.', 'RAM privada GB', 'RAM em uso GB'],
         align: ['l', 'l', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r'],
@@ -462,99 +521,221 @@ export const prd = {
           ['log189', 'controle', '14,5', '99,4', '5,6', '20,6', '10,9', '66', '6,55', '30,9', '26,6'],
         ],
         notes: ['O D2/D3 já tirou ~4 GB de RAM e ~20 MB/frame de cópia em relação ao controle.'],
-        source: 'maratona-nativo.md, seção N1',
+        source: 'maratona-nativo.md (victory-native), seção N1',
       } as DataTable,
-      memory: {
-        title: 'Memória hoje',
-        items: [
-          '**RAM privada:** ~26,5 GB com o D3 (30,9 GB no controle).',
-          '**Placa:** ~10 GB de VRAM e ~9 GB de RAM compartilhada com a placa.',
-          '**Console, para comparar:** o jogo recebe cerca de 8 a 13 GB.',
-          '**Travadas (cauda):** o jogo faz as mesmas ~70 chamadas de mapeamento por frame, mas no estado ruim o tempo em chamadas de sistema sobe de ~1–3 ms para 50–265 ms por frame. O atraso está dentro do kernel; a raiz é emular o mapeamento de páginas do console.',
-        ],
-        source: 'PLANO-RE-E-NATIVO.md, OPTIMIZATION-LOG.md, README do repositório',
-      },
     },
 
     re: {
-      title: 'O que a engenharia reversa respondeu',
-      intro: 'Síntese da Fase 1. A letra entre parênteses é o nível de evidência.',
+      title: 'O que a engenharia reversa já entregou',
+      intro:
+        'Feita no victory-native (`docs/native/re/`). Material sob NDA, saídas do Ghidra e o banco do executável ficam na pasta `private/` de cada um; no repositório entram só conclusões em paráfrase, com nomes nossos.',
       rows: [
-        ['De onde vem a subida de ~75 MB/frame para a placa', '73 % do alias onde o jogo mapeia as páginas do page pool (texturas que chegam pelo DirectStorage); 15 MB/f do pool ST; 11 MB/f da arena garlic. (A)'],
-        ['De onde vem a cópia de volta de ~5,5 MB/frame', '91 % do pool ST: buffers que **shaders escrevem**. A camada compara e devolve tudo o que um shader declara escrito (~16 GB/f declarados, 5,2 MB/f mudam). (A)'],
-        ['A CPU do jogo lê esses pools?', 'Não no alias do page pool, não no ST; só escreve na garlic. Lê o heap de 32 bits e as arenas onion. (A)'],
-        ['O anel por frame', 'Um pool de 216 pedaços de 128 KiB com fence por pedaço, ~10 MB/frame. Já é usado no lugar, sem cópia. (A/B)'],
-        ['Quem faz as travadas da cauda', '92 % dos remapeamentos em regime são o streaming de texturas; 8 % um heap esparso de 64 KiB. (A)'],
-        ['Como o jogo monta as tabelas de descritores', 'Copia registros de 32 bytes já prontos, guardados em cada recurso, para a tabela de cada draw; só refaz registros sujos. (A)'],
-        ['Dá para ligar um backend nosso no motor?', 'Viável mas caro (60–70 ganchos), e herda os mesmos problemas: depois das Fases 2 e 3. (A/B)'],
+        ['Camada de dispositivo', 'Um contexto por thread com cache de estado; só ~35 funções gráficas e ~10 de compute gravam comandos (flush do estado, flush das tabelas, draw, dispatch, ExecuteIndirect, barreiras, ciclo da lista, thread de submissão, cache de PSO). (A/B)'],
+        ['Recursos', 'Onde o motor cria buffers, views de buffer, texturas sob demanda e back buffers, e onde guarda formato e dimensões no objeto do recurso. (A/B)'],
+        ['Descritores', 'O motor faz cada registro **uma vez** e só copia registros prontos para as tabelas de cada draw; os pontos de cópia já são interceptados hoje. (A)'],
+        ['Memória', '13 pools mapeados, com quem lê e quem escreve cada um (medido por guarda de página). O anel por frame é um pool de 216 pedaços de 128 KiB com fence por pedaço, já usado no lugar. (A)'],
+        ['Streaming', 'O DirectStorage escreve páginas de um page pool (~4 GB); o jogo as mapeia no heap de tiles da textura, e isso é 92 % dos remapeamentos. (A)'],
+        ['Contrato do console', 'Em paráfrase: o remapeamento de páginas do console tem equivalente direto no `UpdateTileMappings` do PC; e regras do PC que o desenho tem de respeitar (seção Memória). (A)'],
       ],
-      source: 'FASE2-DESENHO.md §1; re/R7 a re/R12',
+      source: 'PLANO.md §3; victory-native re/R7–R12',
+    },
+
+    memoryDesign: {
+      title: 'Memória por intenção: uma cópia só',
+      intro:
+        'O destino de cada pool, por classe de máquina. O que a CPU do jogo lê fica na RAM, usado no lugar; o que só a GPU usa vai para a VRAM, sem páginas de RAM.',
+      table: {
+        id: 'pools',
+        title: 'Destino de cada pool',
+        evidence: 'estimado',
+        columns: ['Pool', 'Tamanho', 'Quem lê (medido)', '16 GB RAM + 8 GB VRAM', '≥ 32 GB RAM + ≥ 12 GB VRAM'],
+        rows: [
+          ['Heap de 32 bits', 'descritores e anel, 185 MB', 'CPU e GPU', 'RAM, usado no lugar (sem cópia); descritores convertidos uma vez', 'idem'],
+          ['Onion', '~2,5 GB', 'CPU muito, GPU', 'RAM (a GPU lê pelo barramento)', 'idem'],
+          ['Pools só da CPU', '~0,4 GB + heap esparso', 'CPU', 'RAM, sem guarda nem cópia', 'idem'],
+          ['Garlic', '1,28 GB', 'CPU só escreve, GPU lê', 'RAM aberta no lugar como heap (0 cópia, 0 VRAM)', 'memória da placa mapeada para o jogo (ReBAR, `GPU_UPLOAD`; 22 GB/s de escrita medidos)'],
+          ['ST', '1,79 GB reservados, ~313 MB vivos', 'só a GPU', 'VRAM, sem páginas de RAM', 'idem'],
+          ['Page pool + alias', 'até ~4 GB', 'só a GPU', 'VRAM com orçamento de tiles (o que não cabe fica em memória do sistema que a GPU lê)', 'VRAM inteira'],
+          ['Render targets e o nosso', '2,2–3,1 GB + descritores, pipelines, listas', 'GPU', 'VRAM', 'idem'],
+        ],
+        notes: [
+          '**Alvo (estimativa C, a medir passo a passo):** RAM privada de ~26,5 para **~10–13 GB** (numa máquina de 16 GB, ~6–9 GB do jogo + o nosso irredutível); VRAM ~12–14 GB numa placa de 16 GB; tráfego por frame perto de zero.',
+        ],
+        source: 'PLANO.md §6.2',
+      } as DataTable,
+      rules: {
+        title: 'Regras que a engenharia reversa impõe',
+        items: [
+          '**O anel e o heap de 32 bits não vão para a memória da placa:** a CPU do jogo lê ali, e VRAM lida pela CPU é lenta.',
+          '**Não abrir no lugar o que vai receber tiles:** remove o device. O page pool na placa é um heap nosso; o que o DirectStorage escreve sobe por um anel de upload.',
+          '**No PC, heap visível ao shader não pode ser origem de cópia de descritores:** os convertidos ficam num heap só da CPU e são copiados para o heap do shader.',
+          '**O remapeamento de páginas do jogo vira `UpdateTileMappings` na fila do jogo,** como no console.',
+          '**Memória não coerente só é lida pela CPU depois de uma fence:** se algum dia a CPU ler o que a GPU escreveu, a cópia de volta é feita na espera da fence, não depois de cada dispatch.',
+        ],
+      },
+    },
+
+    nativeDesign: {
+      title: 'Recursos, descritores e comandos nativos',
+      items: [
+        { title: 'Recursos', text: 'Quando o motor cria um buffer ou uma textura, o backend cria o recurso D3D12 correspondente, no heap do pool certo, e guarda a referência junto ao objeto do motor. Fim do "qual recurso é este endereço?" e do "segurar vivo" a cada draw; o que nós despejamos vai para uma fila de destruição por fence.' },
+        { title: 'Descritores', text: 'Quando o motor faz um registro, o backend faz o descritor do host **uma vez**, num heap só da CPU, e copia para o heap do shader quando a tabela é escrita. Samplers: o jogo usa ~32 mil slots e o D3D12 aceita 2.048, então há desduplicação.' },
+        { title: 'Tabelas por índice', text: 'A root signature já é `DIRECTLY_INDEXED`: o shader indexa o heap espelho. Por draw sobram pipeline, constantes de root e o comando.' },
+        { title: 'Comandos e barreiras', text: 'As funções de flush, draw e dispatch do motor gravam direto numa lista de comandos nossa. Hoje as barreiras em grupo do jogo viram uma barreira global; no nativo, cada transição vira a barreira certa.' },
+        { title: 'Filas e fences', text: 'As filas do jogo (gráfica, compute assíncrono, cópia) viram filas do host, na ordem do jogo; o mapeamento de tiles entra na fila, como no console.' },
+        { title: 'Apresentação', text: '30 fps travados com pacing nosso a 33,3 ms. FSR 4 (já integrado), DLSS via Streamline, frame generation (FSR 4 FG e DLSS FG), Reflex e Anti-Lag 2, todos opcionais. HUD de tempos por estágio.' },
+      ],
+      source: 'PLANO.md §7 e §8',
     },
 
     phaseItems: [
       {
         phase: 'Fase 0',
-        title: 'Fechar o que estava quase pronto',
+        title: 'Fundação',
+        mode: 'curta, sequencial; destrava todo o resto',
         items: [
-          { code: 'D3', title: 'Corte da cauda (menos chamadas de mapeamento)', status: 'concluido', text: '0 de 3 runs no estado ruim; está na `main` junto com a base gráfica.', evidence: 'medido' },
-          { code: 'Pele', title: 'Material da pele que escurece', status: 'pausado', text: 'Causa provável lida no código (alias de formato de textura). Correção na branch `wip/pele`, não compilada nem testada.' },
-          { code: 'Carga', title: 'Crash intermitente na carga', status: 'pausado', text: 'É o watchdog do próprio jogo. Último crash: fila de submissões vazia e overlays de terceiros carregados. Teste: rodar ~12 cargas curtas sem o overlay.' },
+          { code: 'P0.1', title: 'Repositório e regras', status: 'andamento', text: 'Repositório privado criado, com plano, regras de contribuição e licença. Pronto quando compilar vazio com `cargo xtask policy` na main.' },
+          { code: 'P0.2', title: 'Importar a base do VIctory', status: 'planejado', text: 'Com atribuição e o SHA de origem. Pronto quando o jogo rodar pela reserva exatamente como na main do victory-native (mesmo fps, mesma folha).' },
+          { code: 'P0.3', title: 'Medição padrão', status: 'planejado', text: 'Harness, scripts, pacote do benchmark e o livro de RAM no repositório; um run de controle por máquina.' },
+          { code: 'P0.4', title: 'Guia da engenharia reversa local', status: 'planejado', text: 'Como montar o banco e o Ghidra a partir da própria cópia do jogo, dentro de `private/`.' },
         ],
       },
       {
         phase: 'Fase 1',
-        title: 'Engenharia reversa',
+        title: 'Engenharia reversa dirigida',
+        mode: 'muito paralela; começa já',
         items: [
-          { code: 'N0', title: 'Repositório novo, privado, histórico preservado', status: 'concluido', text: 'Licença GPL-3.0 herdada, créditos mantidos, `cargo xtask policy` antes de todo push.' },
-          { code: 'N1', title: 'Linha de base "nativo"', status: 'concluido', text: 'Cópias, RAM, mapeamentos e tradução numa tabela só.', evidence: 'medido' },
-          { code: 'N2', title: 'ReBAR e `GPU_UPLOAD`', status: 'concluido', text: 'Heaps `GPU_UPLOAD` disponíveis; um buffer de 64 MiB na placa foi escrito pela CPU a 22,1 GB/s (uma passada, não sustentado).', evidence: 'medido' },
-          { code: 'N3', title: 'Mapa de memória por intenção', status: 'concluido', text: '13 pools mapeados; atribuição por pool em nível A com a sonda `VICTORY_POOL_PROBE`.', evidence: 'medido' },
-          { code: 'N4', title: 'O anel por frame', status: 'concluido', text: '216 pedaços de 128 KiB, ~79 tomados por frame, ~2,7 frames de folga. Já sem cópia.', evidence: 'medido' },
-          { code: 'N5', title: 'Quem escreve os descritores', status: 'concluido', text: '~95,6 mil slots escritos por frame pelos stores do jogo; `sync_heaps` olha ~127 mil e espelha ~15,5 mil.', evidence: 'medido' },
-          { code: 'N6', title: 'Streaming de texturas', status: 'concluido', text: '~557 MB por 10 s chegam pelo DirectStorage direto no page pool (3,98 GB); só a GPU lê.', evidence: 'medido' },
-          { code: 'N7', title: 'Remapeamentos em regime', status: 'concluido', text: '~17 mil páginas mapeadas e ~15 mil desmapeadas por 10 s, 92 % no streaming.', evidence: 'medido' },
-          { code: 'N8', title: 'Camada de dispositivo do motor', status: 'concluido', text: '81 funções lidas; Fase 4 viável mas cara.' },
-          { code: 'N9', title: 'Síntese e desenho da Fase 2', status: 'concluido', text: '`FASE2-DESENHO.md`.' },
+          { code: 'Base', title: 'Camada de dispositivo, recursos, descritores, memória e streaming', status: 'concluido', text: 'Feita no victory-native (R7–R12).', evidence: 'medido' },
+          { code: 'P1.1', title: 'Contexto do motor por thread', status: 'planejado', text: 'Os campos que o flush de estado e o das tabelas leem. O trabalho mais longo.' },
+          { code: 'P1.2', title: 'Objeto de recurso', status: 'planejado', text: 'Layout completo, ciclo de vida e quem libera.' },
+          { code: 'P1.3', title: 'Barreiras em grupo', status: 'planejado', text: 'O formato dos grupos e a tradução para barreiras do D3D12.' },
+          { code: 'P1.4', title: 'Filas, fences e submissão', status: 'planejado', text: 'Como os 2 frames em voo sincronizam e o que mantém o watchdog do jogo feliz.' },
+          { code: 'P1.5', title: 'Laço de frame, apresentação e pacing', status: 'planejado', text: 'Onde travar em 30 fps e onde ligar frame generation, Reflex e Anti-Lag.' },
+          { code: 'P1.6', title: 'Interface (Scaleform)', status: 'planejado', text: 'A camada de interface, para o piloto da Fase 4.' },
+          { code: 'P1.7', title: 'Sonda de chamadores', status: 'planejado', text: 'Confirma em runtime que 100 % das chamadas de lista vêm das ~45 funções mapeadas.' },
+          { code: 'P1.8', title: 'ExecuteIndirect e bundles', status: 'planejado', text: 'O jogo monta comandos à mão em algum lugar?' },
+          { code: 'P1.9', title: 'Texturas: tiling e layout', status: 'planejado', text: 'Bloco de 64 KiB do console ↔ tile de 64 KiB do D3D12, com teste unitário.' },
         ],
       },
       {
         phase: 'Fase 2',
-        title: 'Memória dividida por intenção',
+        title: 'Infraestrutura de ganchos',
+        mode: 'núcleo sequencial, depois paralela',
         items: [
-          { code: '2.1', title: 'Pool ST só na placa (`VICTORY_ST_GPU_ONLY`)', status: 'validacao', text: 'Cópia de volta de ~5 para 0,6 MB/frame e ~+5–10 % de fps em 2 pares. Falta a guarda ativa, as folhas e o terceiro par.', evidence: 'nao-validado' },
-          { code: '2.2a', title: 'Ligar o byte de "sem memória unificada" do device', status: 'descartado', text: 'O byte já estava ligado no nosso HLE; os montadores de tabela por draw não o leem.' },
-          { code: '2.2b', title: 'Descritor por registro de origem (`VICTORY_DESC_BY_SOURCE`)', status: 'descartado', text: 'Os registros se repetem entre frames (86–98 %), mas criar views é só ~7 % do tempo dos workers: ganho líquido de ~2–3 %. Não vale.', evidence: 'medido' },
-          { code: '2.4', title: 'Arena garlic em memória `GPU_UPLOAD` (ReBAR)', status: 'planejado', text: '~1.000 cópias pequenas por frame deixam de existir.', evidence: 'estimado' },
-          { code: '2.3', title: 'Page pool como heap da placa, com tiles', status: 'planejado', text: 'O maior ganho de RAM e o que mata a cauda na raiz. Semanas.', evidence: 'estimado' },
-          { code: '2.5', title: 'Heap esparso de 64 KiB em memória privada', status: 'planejado', text: 'Só se as chamadas de mapeamento restantes ainda pesarem.', evidence: 'estimado' },
-          { code: 'BCPack', title: 'Cache em disco das texturas decodificadas (`VICTORY_BCPACK_CACHE`)', status: 'descartado', text: 'Correto, sem ganho mensurável. Guardado em `exp/bcpack-cache`.', evidence: 'medido' },
+          { code: 'P2.1', title: 'Motor de ganchos', status: 'planejado', text: 'Tabela declarativa, conferência de bytes, trampolim, chave por subsistema, telemetria, testes. A base.' },
+          { code: 'P2.2', title: 'Modelo do motor em Rust', status: 'planejado', text: 'As estruturas da P1.1 e da P1.2.' },
+          { code: 'P2.3', title: 'Modo híbrido', status: 'planejado', text: 'Cada subsistema nativo convive com a reserva, com uma regra clara de quem é dono de cada recurso.' },
         ],
       },
       {
         phase: 'Fase 3',
-        title: 'Bindless direto',
+        title: 'Memória por intenção',
+        mode: 'parcialmente paralela; o maior ganho de RAM',
         items: [
-          { code: 'Desenho', title: 'Desenho "bindless direto"', status: 'concluido', text: 'Entregue na branch `docs/f3-bindless`.' },
-          { code: 'F3.0', title: 'Sonda de viabilidade (estado dos recursos)', status: 'andamento', text: 'Decide se as barreiras do próprio jogo bastam.' },
-          { code: 'F3.1', title: 'CBV lido no lugar em todas as tabelas', status: 'planejado', text: '' },
-          { code: 'F3.2', title: '`sync_heaps` monta todos os slots', status: 'planejado', text: 'Fora do caminho crítico, com cache por registro.' },
-          { code: 'F3.3', title: '`keep_ref` e `readable` por submissão', status: 'planejado', text: '' },
-          { code: 'F3.4', title: 'Samplers', status: 'planejado', text: 'Precisa deduplicar: ~32 mil no jogo, 2.048 no D3D12.' },
+          { code: '2.1', title: 'Pool ST só na placa (victory-native)', status: 'concluido', text: 'Cópia de volta 5 → 0,6 MB/frame, fps +1 a +1,5. Validado; PR em preparação. A P3.1 continua daqui.', evidence: 'medido' },
+          { code: 'P3.0', title: 'Sondas baratas', status: 'planejado', text: 'Conjunto vivo do page pool (decide 8 GB), flags do mapeamento, livro de RAM numa máquina com 16 GB.' },
+          { code: 'P3.1', title: 'ST sem RAM', status: 'planejado', text: 'O pool só da GPU vira VRAM pura.' },
+          { code: 'P3.2', title: 'Garlic por classe de máquina', status: 'planejado', text: '`GPU_UPLOAD` com VRAM sobrando; aberta no lugar em placas de 8 GB.' },
+          { code: 'P3.3', title: 'Page pool na placa', status: 'planejado', text: 'Em partes: heap de tiles nosso, DirectStorage para um anel de upload, orçamento de tiles para 8 e 6 GB.' },
+          { code: 'P3.4', title: 'Heap esparso como memória privada', status: 'planejado', text: '' },
+          { code: 'P3.5', title: 'Remover as cópias internas sem uso', status: 'planejado', text: '' },
+          { code: 'P3.6', title: 'Perfis por classe de máquina', status: 'planejado', text: '16/8 e 6 GB, medidos em máquinas de verdade.' },
         ],
       },
       {
         phase: 'Fase 4',
-        title: 'Backend nativo do renderer',
+        title: 'Recursos, descritores e comandos nativos',
+        mode: 'a espinha; sequencial no núcleo',
         items: [
-          { code: 'F4', title: 'Backend nosso na camada de dispositivo do motor', status: 'planejado', text: 'Meses. Só depois das Fases 2 e 3. Protótipo natural: a interface (Scaleform). Aqui se decide entre D3D12 e Vulkan.' },
+          { code: 'P4.1', title: 'Piloto: a interface pelo backend nativo', status: 'planejado', text: 'Ponta a ponta: gancho, recurso, descritor, comando. Prova a cadeia.' },
+          { code: 'P4.2', title: 'Recursos nativos', status: 'planejado', text: 'Recurso D3D12 no heap do pool certo, destruição por fence.' },
+          { code: 'P4.3', title: 'Descritores nativos', status: 'planejado', text: 'Uma vez por registro; samplers desduplicados; tabelas por índice.' },
+          { code: 'P4.4', title: 'Gravador de comandos', status: 'planejado', text: 'Flush, draw, dispatch, ExecuteIndirect e cópias numa lista nossa.' },
+          { code: 'P4.5', title: 'Barreiras e filas de verdade', status: 'planejado', text: '' },
+          { code: 'P4.6', title: 'Migração passe a passe', status: 'planejado', text: 'Sombras, G-buffer, iluminação, partículas, pós; ray tracing por último. Um passe por pessoa ou dupla.' },
+        ],
+      },
+      {
+        phase: 'Fase 5',
+        title: 'Frame, 30 fps e recursos de PC',
+        mode: 'paralela desde já',
+        items: [
+          { code: 'P5.1', title: 'Pacing a 30 fps', status: 'planejado', text: 'Com o laço do jogo.' },
+          { code: 'P5.2', title: 'FSR 4 + frame generation', status: 'planejado', text: 'Trazer do VIctory.' },
+          { code: 'P5.3', title: 'DLSS + frame generation', status: 'planejado', text: 'Via Streamline.' },
+          { code: 'P5.4', title: 'Reflex', status: 'planejado', text: '' },
+          { code: 'P5.5', title: 'Anti-Lag 2', status: 'planejado', text: '' },
+        ],
+      },
+      {
+        phase: 'Fase 6',
+        title: 'Estabilidade e herança do VIctory',
+        mode: 'paralela',
+        items: [
+          { code: 'P6.1', title: 'Crash de carga', status: 'planejado', text: '12 cargas curtas sem o overlay suspeito; se confirmar, contorno.' },
+          { code: 'P6.2', title: 'Pele que escurece', status: 'planejado', text: 'Validar a correção já escrita.' },
+          { code: 'P6.3', title: 'Compatibilidade por fabricante', status: 'planejado', text: 'A mesma cena em AMD, NVIDIA e Intel, com folha.' },
+        ],
+      },
+      {
+        phase: 'Fase 7',
+        title: 'Ferramenta para o usuário',
+        mode: 'depois',
+        items: [
+          { code: 'P7.1', title: 'Instalador local', status: 'planejado', text: 'Confere a cópia do jogo do usuário e aplica tudo em memória (ou gera, na máquina dele, um executável modificado, se precisar). Nada do jogo é distribuído.' },
         ],
       },
     ] as PhaseBlock[],
 
+    parallel: {
+      title: 'Caminho crítico e o que roda em paralelo',
+      criticalIntro: 'Sequencial: cada passo destrava o seguinte.',
+      critical: ['P0.1', 'P0.2', 'P2.1', 'P2.3', 'P4.1', 'P4.2', 'P4.3', 'P4.4', 'P4.5', 'P4.6'],
+      startNow: [
+        'Toda a **Fase 1** (engenharia reversa).',
+        '**P0.4** (guia da engenharia reversa local).',
+        '**P5.2–P5.5** (recursos de PC na apresentação da reserva).',
+        '**P6.1–P6.3** (estabilidade e compatibilidade).',
+        'As sondas **P3.0**, assim que a medição padrão (P0.3) existir.',
+      ],
+      fronts: {
+        id: 'frentes',
+        title: 'Frentes para a equipe',
+        evidence: 'meta',
+        columns: ['Frente', 'Pessoas', 'Perfil', 'Hardware'],
+        rows: [
+          ['Engenharia reversa (P1)', '8–12', 'ER, Ghidra', 'qualquer, com o jogo'],
+          ['Ganchos e modelo do motor (P2)', '3–5', 'Rust baixo nível', 'qualquer'],
+          ['Memória (P3)', '4–6', 'Rust, D3D12', 'AMD e NVIDIA; alguém com 16 GB de RAM e alguém com 8/6 GB de VRAM'],
+          ['Backend gráfico (P4)', '6–10', 'D3D12, gráficos', 'variado'],
+          ['Recursos de PC (P5)', '3–5', 'SDKs da AMD e da NVIDIA', 'AMD, NVIDIA'],
+          ['Medição e compatibilidade (P0.3, P6.3)', '6–10', 'qualquer', '**o mais variado possível**: CPUs (inclusive X3D), GPUs, RAM'],
+        ],
+        source: 'PLANO.md §10',
+      } as DataTable,
+    },
+
     results: {
       title: 'Resultados medidos',
-      intro: 'Com ganho ou sem, todo A/B fica registrado. Os sem ganho são os que mais ensinam.',
+      intro: 'Com ganho ou sem, todo A/B fica registrado. Os sem ganho são os que mais ensinam: foram eles que mudaram o rumo.',
       tables: [
+        {
+          id: 'st',
+          title: '2.1 — pool ST só na placa: validado',
+          intro: '`VICTORY_ST_GPU_ONLY=1` contra a `main` do victory-native. PR em preparação.',
+          evidence: 'medido',
+          columns: ['Métrica', 'Resultado'],
+          align: ['l', 'r'],
+          rows: [
+            ['Cópia de volta', '5 → 0,6 MB/frame'],
+            ['Tempo da cópia de volta', '~11 → ~7 ms'],
+            ['fps', '+1 a +1,5'],
+            ['Tradução', '−4 a −7 %'],
+            ['RAM', 'igual'],
+          ],
+          notes: ['A RAM não mudou. Tirar as páginas de RAM desse pool é a P3.1 do Porto.'],
+          source: 'PLANO.md §1.2',
+        },
         {
           id: 'cauda',
           title: 'Cauda de frametime: D2 e D3',
@@ -567,33 +748,13 @@ export const prd = {
             ['D2 (`SOFT_VIEWS`)', 'log167, 169, 171, 191', '14,9 – 15,9', '0,2 – 4,2 %', '1 de 4'],
             ['D3 (D2 + leituras de arquivo direto nas páginas)', 'log188, 190, 194', '15,9 / 15,9 / 14,9', '0,2 / 0,3 / 1,2 %', '0 de 3'],
           ],
-          notes: ['Veredito: **ganho em estabilidade**, não em fps médio. O D3 está na `main`.'],
-          source: 'RELATORIO-2026-11-29.md §2.1, CAUDA-ESTUDO.md',
-        },
-        {
-          id: 'st',
-          title: '2.1 — pool ST só na placa',
-          intro: '`VICTORY_ST_GPU_ONLY=1` contra a `main`. 2 pares válidos (dois runs caíram no crash de carga conhecido).',
-          evidence: 'nao-validado',
-          columns: ['Métrica', 'Com a chave (log217 / log221)', 'Sem (log219 / log222)'],
-          align: ['l', 'r', 'r'],
-          rows: [
-            ['fps', '16,2 / 16,4', '14,7 / 15,6'],
-            ['ms por frame', '61,6 / 60,9', '68,0 / 64,1'],
-            ['Cópia de volta', '0,6 MB/f (6,4–7,1 ms)', '5,1–5,4 MB/f (11,1–11,4 ms)'],
-            ['Subida para a placa', '65 MB/f', '76–81 MB/f'],
-            ['µs/chamada (segundos bons)', '6,19 / 6,31', '6,56 / 6,69'],
-          ],
-          notes: [
-            'Primeiro ganho de fps da Fase 2 (~+5–10 %), **ainda não promovido**: a rede de segurança não estava ativa ("0 páginas guardadas"), então "0 toques do jogo" ainda não prova nada.',
-            'Falta: a guarda funcionando, as folhas conferidas e o terceiro par.',
-          ],
-          source: 'maratona-nativo.md, seção Fase 2',
+          notes: ['Veredito: **ganho em estabilidade**, não em fps médio. O estado ruim não voltou em ~2.100 s de cena; −4 GB de RAM. Está na `main` do victory-native.'],
+          source: 'RELATORIO-2026-11-29.md §2.1, CAUDA-ESTUDO.md, PLANO.md §1.2',
         },
         {
           id: 'm8',
-          title: 'M8.1 — CBV por deslocamento: sem ganho',
-          intro: '`VICTORY_CBV_OFFSET=1`. Montou 40–50 % menos tabelas, e o custo por chamada não mudou.',
+          title: 'Cortes na tradução por draw: encerrados sem ganho',
+          intro: 'Exemplo: M8.1, CBV por deslocamento (`VICTORY_CBV_OFFSET=1`). Montou 40–50 % menos tabelas, e o custo por chamada não mudou.',
           evidence: 'medido',
           columns: ['Run', 'Config', 'fps', 'ms', 'µs/cham.', 'thread-ms', 'draws', 'cache'],
           align: ['l', 'l', 'r', 'r', 'r', 'r', 'r', 'l'],
@@ -604,10 +765,10 @@ export const prd = {
             ['log156', 'ligado', '10,8', '92,2', '6,03', '217,1', '4.836', 'ok'],
           ],
           notes: [
-            'Por draw −1 %, por chamada 0: **ruído**. Os quatro runs tiveram regime ruim (cauda).',
-            '**M8.2** (tabela de índices + views únicas, ~39 % dos slots no caminho novo): correto, 0 divergências byte a byte, **sem ganho**, ~8 % pior no único run válido. Encerrado em `exp/m8-views-unicas`.',
+            'Por draw −1 %, por chamada 0: **ruído**.',
+            'Também corretos e sem ganho: **M8.2** (views únicas e tabela de índices), o **cache de descritores**, `LIST_REFS` e `ROOT_WINDOW_MB`. Por isso o plano parou de otimizar a emulação.',
           ],
-          source: 'OPTIMIZATION-LOG.md, RELATORIO-2026-11-29.md §2.2',
+          source: 'OPTIMIZATION-LOG.md, PLANO.md §0 e §1.2',
         },
         {
           id: 'bcpack',
@@ -620,78 +781,27 @@ export const prd = {
             ['Acertos do cache', '99,5 %'],
             ['Divergências na conferência byte a byte', '0 (20.178 acertos, log220)'],
             ['Núcleo de CPU poupado', '~0,1'],
-            ['Espaço em disco', '146 MB'],
             ['fps com cache', '19,4 / 19,4'],
             ['fps sem cache', '20,3 / 17,9 (ruído)'],
-            ['Tempo até a textura aparecer', '~30 ms nos três modos'],
           ],
-          notes: [
-            'A decodificação já custa só 0,1–0,2 núcleo. Branch `exp/bcpack-cache`, não vai para a `main`.',
-            'Andando reto a cena roda a ~19–20 fps, acima dos ~15–16 da rua em círculos: não comparar as duas cenas.',
-          ],
-          source: 'maratona-nativo.md, seção Fase 2',
+          notes: ['A decodificação já custa só ~0,1–0,2 núcleo. Encerrado.'],
+          source: 'maratona-nativo.md, PLANO.md §1.2',
         },
       ] as DataTable[],
-    },
-
-    phase2Design: {
-      title: 'Desenho da Fase 2, pool por pool',
-      intro: 'Ganhos **estimados** a partir de contadores medidos. Nenhum destino foi implementado ainda, exceto o 2.1, em validação.',
-      table: {
-        id: 'pools',
-        title: 'Cada pool no seu lugar',
-        evidence: 'estimado',
-        columns: ['#', 'Pool', 'Hoje', 'Destino', 'Ganho estimado', 'Risco'],
-        align: ['l', 'l', 'l', 'l', 'l', 'l'],
-        rows: [
-          ['2.1', '**ST** (1,79 GB, buffers escritos por shaders)', 'comparado e devolvido à RAM a cada dispatch', 'fica na placa; a memória do jogo só recebe cópia se alguém de fora da GPU pedir', '~10 ms/f de volta, ~4 ms/f de subida, −1,8 GB de RAM', 'médio: um leitor por outro endereço das mesmas páginas físicas'],
-          ['2.2', '**Descritores** (heaps do jogo)', '`sync_heaps` varre ~127 mil slots/frame', 'converter cada registro uma vez num heap espelho (vira a Fase 3)', 'até ~13 ms/f do `sync_heaps`', 'samplers; views que não são 1:1'],
-          ['2.3', '**Alias do page pool** (texturas do streaming)', 'cópia na RAM + subida para a placa', 'heap da placa; o remapeamento de páginas vira `UpdateTileMappings`', '~14 ms/f de subida, até −8,5 GB de RAM, −92 % das chamadas de mapeamento', 'alto: residência para placas de 6 GB'],
-          ['2.4', '**Arena garlic** (1,28 GB, o jogo só escreve)', '~1.000 cópias pequenas por frame', 'ReBAR `GPU_UPLOAD`', '~3 ms/f, −0,6 a −1,3 GB', 'médio: lento se o jogo algum dia ler'],
-          ['2.5', '**Heap esparso de 64 KiB**', '~1,3 mil mapas e desmapas por 10 s', 'memória privada comprometida', 'os ~8 % restantes das chamadas de mapeamento', 'médio: RAM do maior conjunto vivo (não medido)'],
-          ['—', 'Heap de 32 bits, onion, pools `0x4`', 'sem cópia', 'ficam (a CPU lê)', '—', 'o anel **não** vai para ReBAR'],
-        ],
-        notes: [
-          '**Soma estimada:** −74 de 75 MB/f de subida e −5,5 MB/f de volta (~25–27 ms/frame de cópias), até −13 ms/f de `sync_heaps`, até −10,7 GB de RAM (com 16 GB de VRAM).',
-        ],
-        source: 'FASE2-DESENHO.md §2',
-      } as DataTable,
-      honestLimit:
-        '**Limite honesto do ganho em fps:** as cópias e o `sync_heaps` rodam em grande parte fora dos 4 workers. Tirá-los melhora RAM e cauda e libera CPU, mas o fps só sobe na proporção em que essas threads estiverem no caminho crítico — e cada passo mede isso.',
-    },
-
-    phase3Design: {
-      title: 'Desenho da Fase 3: bindless direto',
-      paragraphs: [
-        'As tabelas **sem** constant buffer já são indexadas direto (a root signature do host é `DIRECTLY_INDEXED`). Os workers só montam do zero as ~16,5 mil tabelas/frame que têm CBV, e o custo é resolver cada entrada a cada draw.',
-        '**Desenho:** o `sync_heaps`, fora do caminho crítico, monta todos os slots com cache por registro (86–98 % de repetição ali); o CBV é lido no lugar em todas as tabelas; `keep_ref` vai para o slot; `readable` roda uma vez por recurso por submissão. O worker fica só com pipeline, constantes de root, vértices e o draw. Não muda o tradutor (sem warm novo).',
-      ],
-      estimate: {
-        value: '−53 %',
-        text: 'do tempo dos workers no cenário realista (de ~63 para ~32 ms cada). Aí o frame passa a esperar a thread de submissão (~43 ms) e o jogo.',
-        evidence: 'estimado' as Evidence,
-        level: 'evidência C (palpite estruturado), sem protótipo',
-      },
-      steps: ['F3.0 sonda (decide a viabilidade)', 'F3.1 CBV no lugar', 'F3.2 `sync_heaps` monta tudo', 'F3.3 `keep_ref`/`readable` por submissão', 'F3.4 samplers'],
-      risks: [
-        'O estado dos recursos hoje é derivado pelo draw; no desenho, as barreiras do próprio jogo teriam de bastar.',
-        'Texturas vistas pela primeira vez podem chegar um frame atrasadas.',
-      ],
-      source: 'maratona-nativo.md (desenho F3), re/R9-DESCRITORES.md',
     },
 
     protocol: {
       title: 'Protocolo de medição',
       items: [
-        '**Cena de referência:** o personagem andando em círculos na rua, a partir de um save fixo reposto antes de cada run. Perfil Series S + FSR do PC, sem pacer, sem frame generation.',
-        '**A/B intercalado** (A, B, A, B no mesmo dia): ≥ 3 runs de 300 s por braço.',
-        '**Cache quente:** o harness avisa "CACHE FRIO" e o run não vale. Mexeu no tradutor de shaders ou numa chave que entra na tradução? `victory shaders` e `victory warm --used` antes.',
+        '**Cena de referência** com o pacote do benchmark (save fixo, harness, scripts, protocolo, launcher de exemplo), perfil Series S + FSR do PC, sem pacer, sem frame generation. **Sempre contra um controle da `main` na mesma máquina**: números de máquinas diferentes não se comparam.',
+        '**A/B intercalado:** ≥ 3 runs de 300 s por braço; diferença menor que 5 % é ruído; cache quente (o harness avisa "CACHE FRIO").',
         '**Folha de capturas** a cada 10–15 s em runs de 300–420 s, olhada por uma pessoa. Defeitos intermitentes só aparecem depois de minutos.',
-        '**Máquina quieta:** nenhum build ou outro processo pesado durante a medição.',
-        '**Ruído:** diferença menor que 5 % entre runs separados é ruído. Builds de diagnóstico não valem para fps, só para contagens.',
-        '**Ferramentas:** harness `auto-run.ps1` + `folha.ps1`; análise com `resumo_rua.py` (fps, frametime, tradução), `cpu_bons.py` (a tradução só nos segundos fora do regime ruim) e `linha_nativo.py` (cópias, RAM, mapeamentos).',
+        '**Máquina constante:** nenhum jogo aberto em paralelo e nenhum build durante a medição. O que roda sempre pode ficar, desde que fique igual nos dois braços (na máquina de referência, o software da transmissão ao vivo fica ligado em todos os benchmarks). Registrar no run o que mudou.',
+        '**O que reportar:** fps, ft50/ft95/ft99, frames > 100 ms, tradução enquanto houver reserva, thread de submissão, RAM privada e working set, VRAM local e não local, MB copiados por frame, e a folha.',
+        '**Teste de RAM proposto** (4 configurações, 3×300 s cada): controle; o Windows limitado a 32 GB; 2 módulos em vez de 4; e memória mais rápida. As duas primeiras cedo; as outras depois dos cortes de RAM da Fase 3.',
+        '**Por fabricante e por classe de máquina:** a mesma cena em AMD, NVIDIA e Intel; 16/8 e 6 GB provados em máquinas de verdade.',
       ],
-      source: 'PROTOCOLO-BASELINE-RUA.md, AGENTS.md §5',
+      source: 'PLANO.md §11, PROTOCOLO-BASELINE-RUA.md',
       download: {
         title: 'Pacote do benchmark de referência',
         text: 'Para medir na sua máquina do mesmo jeito que a gente: o save fixo da cena da rua, o harness (`auto-run.ps1`, `folha.ps1`), os scripts de análise (`resumo_rua.py`, `cpu_bons.py`, `linha_nativo.py`), o protocolo completo e um launcher de exemplo. Não inclui o jogo nem nenhum arquivo dele: você precisa da sua própria cópia, e ajusta os caminhos no topo do `auto-run.ps1` e no launcher. Compare sempre com um run de controle da `main` na mesma máquina.',
@@ -703,56 +813,67 @@ export const prd = {
     conventions: {
       title: 'Convenções',
       items: [
-        { term: 'RVA', text: 'endereços como `+0x…` relativos à base `0x140000000` da build 1.0.2.1. Outra versão do jogo muda tudo.' },
-        { term: 'Evidência A', text: 'medido em runtime, ou lido no código com constantes que batem.' },
+        { term: 'RVA', text: 'endereços como `+0x…` relativos à base `0x140000000` da build 1.0.2.1. Outra versão do jogo muda tudo; por isso os ganchos usam assinaturas de bytes.' },
+        { term: 'Evidência A', text: 'medido em runtime, ou lido no código ou documento com constantes que batem.' },
         { term: 'Evidência B', text: 'forte por estrutura (vtable, padrão de chamada).' },
-        { term: 'Evidência C', text: 'palpite.' },
-        { term: 'Chaves `VICTORY_*`', text: 'toda mudança de comportamento fica atrás de uma chave desligada por padrão, até um A/B provar ganho sem defeito de imagem.' },
-        { term: 'Sondas `VICTORY_*_PROBE`', text: 'só contadores; não mudam o comportamento do jogo.' },
-        { term: 'Saídas de RE', text: 'o banco do executável e as descompilações ficam fora do repositório; entram só conclusões, com offsets e nomes nossos.' },
+        { term: 'Evidência C', text: 'estimativa.' },
+        { term: 'Chaves', text: 'toda mudança de comportamento fica atrás de uma chave desligada por padrão, com a reserva intacta ao lado, até um A/B provar ganho sem defeito de imagem.' },
+        { term: 'Sondas `*_PROBE`', text: 'só contadores; não mudam o comportamento do jogo.' },
+        { term: '`private/`', text: 'material sob NDA, saídas do Ghidra, o banco do executável, dumps e logs com dados do jogo. Nada dali vai para commit, PR, issue, Discord ou este PRD.' },
       ],
     },
 
     contributing: {
       title: 'Como contribuir',
-      intro: 'Resumo do `CONTRIBUTING.md`. O primeiro passo é o Discord, para combinar a tarefa.',
+      intro:
+        'O repositório principal agora é o **Porto** (privado). O primeiro passo é o Discord: lá você escolhe uma tarefa do plano e combina com quem já está nela.',
       rules: [
-        '**A `main` é sagrada:** é a build que roda e serve de controle. Ninguém faz push direto; tudo entra por PR. Nada de `push --force` nem reescrita de histórico. Se quebrar, a prioridade é `git revert`.',
-        '**Uma mudança por PR**, até ~400 linhas de código. Se a descrição precisa de "e também", são dois PRs.',
-        '**Implementação grande:** branch de trabalho própria, entregue em etapas pequenas, atualizada por merge da `main`.',
-        '**Nada do jogo em nenhum commit:** nem assets, nem código descompilado, nem strings. `cargo xtask policy` antes de todo push.',
+        '**A `main` é sagrada:** tudo por PR; nunca push direto nem `push --force`. Se a main quebrar, reverter o PR culpado.',
+        '**Uma mudança por PR**, até ~400 linhas de código. Ligar uma chave por padrão é outro PR, depois do A/B.',
+        '**Implementação grande:** branch própria, entregue em etapas pequenas.',
+        '**Merge só pelo mantenedor** (diretamente ou pelo agente orquestrador dele). Colaboradores e outros agentes abrem PR e não fazem merge.',
+        '**Nada do jogo em nenhum commit** (`cargo xtask policy`), e nada de `private/`.',
+        '**PR mergeado que muda resultado, fase ou plano atualiza este PRD**, citando o PR.',
       ],
       branches: [
-        ['`f2/`', 'um passo da Fase 2'],
+        ['`p<fase>/`', 'um passo de uma fase (ex.: `p3/st-sem-ram`)'],
         ['`re/`', 'sondas de engenharia reversa (só contadores)'],
         ['`fix/`', 'correção de defeito'],
-        ['`perf/`', 'corte de CPU ou GPU fora da Fase 2'],
         ['`docs/`', 'só documentação'],
         ['`wip/`', 'trabalho pausado ou não testado'],
         ['`exp/`', 'experimento encerrado, guardado como referência'],
       ],
       mergeChecklist: [
-        'Portões verdes (`cargo check`, testes dos crates, `cargo xtask policy`).',
+        'Portões verdes, incluindo `cargo xtask policy`.',
         'Rodou no jogo com a chave ligada, cache quente, sem crash novo.',
         'Folha de capturas olhada por uma pessoa; defeito novo bloqueia.',
-        'A/B: ≥ 3 runs de 300 s com e ≥ 3 sem, com as tabelas de análise.',
+        'A/B: ≥ 3 runs de 300 s com e ≥ 3 sem, contra a `main` na mesma máquina.',
         'Veredito escrito: ganho (> 5 %), neutro mas útil, ou sem ganho (vira `exp/`).',
-        'Revisão de pelo menos uma pessoa além do autor.',
+        'Merge feito pelo mantenedor.',
       ],
     },
 
     risks: {
       title: 'Riscos, sem enfeite',
       items: [
-        { title: 'Tudo amarrado à build 1.0.2.1', text: 'Outra versão do jogo muda os endereços: ganchos e mapas precisam ser refeitos.' },
-        { title: 'O executável é enorme', text: '~360 mil funções e só ~1,3 % do código nomeado. Por isso a engenharia reversa parte de perguntas medidas.' },
-        { title: 'Os ganhos da Fase 2 são estimados', text: 'O único número real até agora é o do 2.1, ainda não validado.' },
-        { title: 'fps pode não subir junto', text: 'O frame é ditado pelos workers da tradução. Cortar cópias melhora RAM e travadas antes de melhorar fps.' },
-        { title: 'Placas de 6 GB', text: 'O page pool na placa precisa de residência por tiles; sem isso, a meta de 6 GB não fecha.' },
-        { title: 'As Fases 2 e 3 mexem no que funciona', text: 'Por isso tudo vai atrás de chave, com o caminho atual intacto e A/B a cada passo.' },
-        { title: 'A Fase 4 é um projeto de meses', text: 'Não começa sem as Fases 2 e 3 e não resolve a memória sozinha.' },
-        { title: 'Defeitos abertos', text: 'Pele que escurece e crash intermitente na carga atrapalham testes automáticos e checagem visual.' },
+        { title: 'Ganchos presos à build 1.0.2.1', text: 'Outra versão do jogo muda os endereços. Assinaturas de bytes reduzem o custo de portar.' },
+        { title: 'O contexto do motor é grande e sem nomes', text: 'Mapear o suficiente para gravar comandos direto é o trabalho mais longo (P1.1).' },
+        { title: 'Barreiras em grupo', text: 'Precisam de tradução de verdade; errar dá imagem corrompida intermitente.' },
+        { title: 'Placas de 8 e 6 GB', text: 'Dependem do orçamento de tiles; textura sem tile lê preto.' },
+        { title: 'Modo híbrido', text: 'Dois donos possíveis para o mesmo recurso durante a migração. A regra da P2.3 precisa ser clara para não repetir a família de bugs do rastro e da pele.' },
+        { title: 'Calendário', text: '6–8 semanas para um núcleo jogável nativo na cena de referência é **estimativa (C)**, não promessa.' },
       ],
+      dont: {
+        title: 'Não fazer (aprendido com medição)',
+        items: [
+          'Otimizar a tradução por draw.',
+          'Destravar o intervalo de frame do jogo (`FRAME_INTERVAL_MS=0`): quebra a cadência, provado.',
+          'Pôr o anel ou o heap de 32 bits na memória da placa; abrir no lugar o que recebe tiles.',
+          'Ler fps de runs com o jogo aberto em paralelo ou com outro processo pesado na GPU.',
+          'Generalizar números de uma máquina para outra.',
+          'Copiar material sob NDA para o repositório.',
+        ],
+      },
     },
   },
 }

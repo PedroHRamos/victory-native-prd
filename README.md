@@ -1,6 +1,6 @@
-# PRD do victory-native (página estática)
+# PRD do Porto (página estática)
 
-Página com duas abas (**Visão geral** e **Avançado**) que mostra o estado do projeto victory-native.
+Página com duas abas (**Visão geral** e **Avançado**) que mostra o estado do Porto, o port nativo nascido do victory-native.
 Vite + React + TypeScript + Tailwind; a saída é estática (`dist/`).
 
 ## Rodar

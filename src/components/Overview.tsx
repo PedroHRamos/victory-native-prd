@@ -20,6 +20,8 @@ export function Overview({ onGoAdvanced }: { onGoAdvanced: () => void }) {
       <Hero onGoAdvanced={onGoAdvanced} />
       <div className="wrap">
         <Problem />
+        <Truths />
+        <OneCopy />
         <Goals />
         <Status />
         <Phases />
@@ -88,11 +90,10 @@ function Hero({ onGoAdvanced }: { onGoAdvanced: () => void }) {
 function FpsTrack() {
   const marks = [
     { at: 15.5, label: 'hoje', cls: 'bg-ink', text: 'text-ink' },
-    { at: 20, label: '20 · curto prazo', cls: 'bg-accent', text: 'text-accent' },
-    { at: 30, label: '30 · longo prazo', cls: 'bg-sky-300', text: 'text-sky-200' },
+    { at: 30, label: '30 · travados', cls: 'bg-accent', text: 'text-accent' },
   ]
   return (
-    <div className="mt-6" aria-label="Hoje cerca de 15 a 16 fps; metas de 20 e 30 fps">
+    <div className="mt-6" aria-label="Hoje cerca de 15 a 16 fps; meta de 30 fps reais travados">
       <div className="relative h-2 rounded-full bg-panel-2">
         <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-accent/30 to-accent/70" style={{ width: `${(15.5 / 30) * 100}%` }} />
         {marks.map((m) => (
@@ -108,14 +109,10 @@ function FpsTrack() {
         <span className="absolute -translate-x-1/2 text-ink-2" style={{ left: `${(15.5 / 30) * 100}%` }}>
           hoje
         </span>
-        <span className="absolute -translate-x-1/2 text-accent" style={{ left: `${(20 / 30) * 100}%` }}>
-          20
-        </span>
-        <span className="absolute right-0 text-sky-200">30 fps</span>
+        <span className="absolute right-0 text-accent">30 fps</span>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
-        <span>meta curta: 20 fps estáveis</span>
-        <span>meta longa: 30 fps reais</span>
+        <span>meta: 30 fps reais, travados, sem frame generation como muleta</span>
         <EvidenceBadge kind="meta" />
       </div>
     </div>
@@ -152,16 +149,81 @@ function Problem() {
   )
 }
 
+function Truths() {
+  const t = o.truths
+  return (
+    <Section id="verdades" eyebrow="A raiz do custo" title={t.title} intro={t.intro}>
+      <ol className="grid gap-4 lg:grid-cols-3">
+        {t.items.map((it) => (
+          <li key={it.n}>
+            <Card className="flex h-full flex-col">
+              <div className="flex items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 font-mono text-sm text-accent">
+                  {it.n}
+                </span>
+                <h3 className="font-semibold leading-snug tracking-tight">{it.title}</h3>
+              </div>
+              <p className="mt-4 text-[15px] leading-relaxed text-ink-2">{it.text}</p>
+              <div className="mt-auto border-t border-line pt-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="num text-2xl font-semibold tracking-tight text-amber-100">{it.cost}</span>
+                  <EvidenceBadge kind="medido" />
+                </div>
+                <p className="mt-1 text-xs text-muted">{it.costLabel}</p>
+              </div>
+            </Card>
+          </li>
+        ))}
+      </ol>
+      <Card className="mt-4">
+        <p className="text-[15px] leading-relaxed text-ink-2">
+          <Inline text={t.conclusion} />
+        </p>
+        <p className="mt-3 font-mono text-[11px] text-muted/80">fonte: {t.source}</p>
+      </Card>
+    </Section>
+  )
+}
+
+function OneCopy() {
+  const c = o.oneCopy
+  return (
+    <Section id="uma-copia" eyebrow="A memória no Porto" title={c.title}>
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+        <div className="space-y-4">
+          {c.paragraphs.map((t, i) => (
+            <p key={i} className="text-pretty text-[17px] leading-relaxed text-ink-2">
+              <Inline text={t} />
+            </p>
+          ))}
+        </div>
+        <div className="overflow-hidden rounded-2xl border border-line bg-panel/70">
+          <ul className="divide-y divide-line-soft">
+            {c.rows.map((r) => (
+              <li key={r.value} className="flex items-start gap-4 px-5 py-4">
+                <span className="num w-28 shrink-0 text-lg font-semibold tracking-tight text-ink">{r.value}</span>
+                <span className="flex-1 text-sm leading-relaxed text-ink-2">{r.label}</span>
+                {r.evidence && <EvidenceBadge kind={r.evidence} />}
+              </li>
+            ))}
+          </ul>
+          <p className="border-t border-line px-5 py-3 font-mono text-[11px] text-muted/80">fonte: {c.source}</p>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
 function Goals() {
   const g = o.goals
   return (
     <Section id="meta" eyebrow="Para onde vamos" title={g.title} intro={g.intro}>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {g.items.map((it, i) => (
           <Card key={it.horizon} className="relative overflow-hidden">
             <span className="absolute right-5 top-5 font-mono text-xs text-muted">0{i + 1}</span>
             <p className="text-sm text-muted">{it.horizon}</p>
-            <p className="num mt-3 text-4xl font-semibold tracking-tight text-accent">{it.value}</p>
+            <p className="num mt-3 text-3xl font-semibold tracking-tight text-accent">{it.value}</p>
             <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
               <Inline text={it.text} />
             </p>
@@ -190,6 +252,10 @@ function Status() {
       title={s.title}
       intro={s.intro}
     >
+      <Card className="mb-6 border-accent/35 bg-accent/[0.04]">
+        <h3 className="mb-4 text-lg font-semibold tracking-tight">{s.changes.title}</h3>
+        <BulletList items={s.changes.items} />
+      </Card>
       <dl className="mb-6 grid gap-x-6 gap-y-2 rounded-2xl border border-line-soft px-5 py-4 text-xs text-muted sm:grid-cols-2">
         {prd.evidenceLegend.map((e) => (
           <div key={e.kind} className="flex items-center gap-3">
@@ -224,13 +290,13 @@ function Phases() {
   const p = o.phases
   return (
     <Section id="fases" eyebrow="Linha do tempo" title={p.title} intro={p.intro}>
-      <ol className="relative grid gap-4 lg:grid-cols-5">
-        <span className="absolute left-[19px] top-4 bottom-4 w-px bg-line lg:left-4 lg:right-4 lg:top-[19px] lg:bottom-auto lg:h-px lg:w-auto" aria-hidden />
+      <ol className="relative grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <span className="absolute left-[19px] top-4 bottom-4 w-px bg-line sm:hidden" aria-hidden />
         {p.items.map((ph) => {
           const st = statusStyle[ph.status]
           const active = ph.status === 'andamento'
           return (
-            <li key={ph.id} className="relative flex gap-4 lg:flex-col">
+            <li key={ph.id} className="relative flex gap-4 sm:flex-col sm:gap-3">
               <span
                 className={`relative z-10 mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border font-mono text-xs ${
                   active ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-panel text-ink-2'

@@ -15,14 +15,16 @@ import {
 const a = prd.advanced
 
 const toc = [
+  { id: 'abordagem', label: 'Abordagem' },
   { id: 'arquitetura', label: 'Arquitetura' },
   { id: 'diagnostico', label: 'Diagnóstico' },
   { id: 'engenharia-reversa', label: 'Engenharia reversa' },
-  { id: 'fases-itens', label: 'Fases 1–4' },
+  { id: 'memoria', label: 'Memória por intenção' },
+  { id: 'nativo', label: 'Recursos e comandos' },
+  { id: 'fases-itens', label: 'Fases 0–7' },
+  { id: 'paralelo', label: 'Caminho crítico' },
   { id: 'resultados', label: 'Resultados medidos' },
-  { id: 'fase2', label: 'Desenho da Fase 2' },
-  { id: 'fase3', label: 'Desenho da Fase 3' },
-  { id: 'protocolo', label: 'Protocolo de medição' },
+  { id: 'protocolo', label: 'Medição e benchmark' },
   { id: 'convencoes', label: 'Convenções' },
   { id: 'contribuir', label: 'Como contribuir' },
   { id: 'riscos', label: 'Riscos' },
@@ -38,7 +40,7 @@ export function Advanced() {
       <div className="enter pt-12 sm:pt-16">
         <p className="mb-4 font-mono text-xs uppercase tracking-[0.18em] text-accent">Avançado</p>
         <h1 className="max-w-4xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-          Arquitetura, números, fases e regras do projeto.
+          Abordagem, arquitetura, números, fases e regras do Porto.
         </h1>
         <p className="mt-4 max-w-3xl text-pretty text-lg leading-relaxed text-ink-2">
           <Inline text={a.intro} />
@@ -84,13 +86,15 @@ export function Advanced() {
         </aside>
 
         <div className="min-w-0">
+          <Approach />
           <Architecture />
           <Diagnosis />
           <ReAnswers />
+          <Memory />
+          <NativeDesign />
           <PhaseItems />
+          <Parallel />
           <Results />
-          <Phase2 />
-          <Phase3 />
           <Protocol />
           <Conventions />
           <Contributing />
@@ -101,23 +105,48 @@ export function Advanced() {
   )
 }
 
+function Approach() {
+  const s = a.approach
+  return (
+    <Section id="abordagem" eyebrow="Decisões tomadas" title={s.title} intro={s.intro}>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {s.items.map((it, i) => (
+          <li key={it.title}>
+            <Card className="h-full">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="font-semibold tracking-tight">{it.title}</h3>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                <Inline text={it.text} />
+              </p>
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
 function Architecture() {
   const s = a.architecture
   return (
     <Section id="arquitetura" eyebrow="Como funciona" title={s.title} intro={s.intro}>
       <ol className="space-y-3">
         {s.layers.map((l, i) => {
-          const hot = l.name.startsWith('Camada de tradução')
-          const future = l.crate.startsWith('alvo')
+          const hot = l.name === 'Backend nativo'
+          const reserve = l.name === 'Reserva'
           return (
             <li key={l.name}>
-              <Card className={`grid gap-3 md:grid-cols-[14rem_1fr] md:gap-6 ${hot ? 'border-amber-300/40 bg-amber-300/[0.04]' : ''} ${future ? 'border-dashed' : ''}`}>
+              <Card
+                className={`grid gap-3 md:grid-cols-[14rem_1fr] md:gap-6 ${hot ? 'border-accent/40 bg-accent/[0.04]' : ''} ${reserve ? 'border-dashed' : ''}`}
+              >
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="font-mono text-xs text-muted">{reserve ? '—' : i}</span>
                     <h3 className="font-semibold tracking-tight">{l.name}</h3>
                   </div>
-                  <p className={`mt-1.5 font-mono text-xs ${future ? 'text-sky-200' : hot ? 'text-amber-200' : 'text-accent'}`}>{l.crate}</p>
+                  <p className={`mt-1.5 font-mono text-xs ${reserve ? 'text-amber-200' : hot ? 'text-accent' : 'text-sky-200'}`}>{l.crate}</p>
                 </div>
                 <p className="text-sm leading-relaxed text-ink-2">
                   <Inline text={l.text} />
@@ -152,17 +181,17 @@ function Diagnosis() {
           </div>
           <EvidenceBadge kind={d.profile.evidence} className="self-start" />
         </div>
-        <ul className="mt-6 space-y-3">
+        <ul className="mt-6 space-y-4">
           {d.profile.bars.map((b) => (
-            <li key={b.label} className="grid gap-1.5 sm:grid-cols-[17rem_1fr_4.5rem] sm:items-center sm:gap-4">
-              <span className="font-mono text-xs text-ink-2">{b.label}</span>
+            <li key={b.label} className="grid gap-1.5 sm:grid-cols-[1fr_minmax(0,1fr)_4.5rem] sm:items-center sm:gap-4">
+              <span className="text-sm text-ink-2">{b.label}</span>
               <span className="h-2.5 overflow-hidden rounded-full bg-panel-2">
                 <span
                   className="block h-full rounded-full bg-gradient-to-r from-accent-strong/60 to-accent"
                   style={{ width: `${(b.value / max) * 100}%` }}
                 />
               </span>
-              <span className="num text-xs text-muted sm:text-right">{b.display}</span>
+              <span className="num text-sm text-ink sm:text-right">{b.display}</span>
             </li>
           ))}
         </ul>
@@ -175,12 +204,6 @@ function Diagnosis() {
       <div className="mt-6">
         <DataTableView table={d.baseline} />
       </div>
-
-      <Card className="mt-6">
-        <h3 className="mb-4 text-lg font-semibold tracking-tight">{d.memory.title}</h3>
-        <BulletList items={d.memory.items} />
-        <p className="mt-4 font-mono text-[11px] text-muted/80">fonte: {d.memory.source}</p>
-      </Card>
     </Section>
   )
 }
@@ -188,11 +211,11 @@ function Diagnosis() {
 function ReAnswers() {
   const r = a.re
   return (
-    <Section id="engenharia-reversa" eyebrow="Fase 1" title={r.title} intro={r.intro}>
+    <Section id="engenharia-reversa" eyebrow="Fase 1, em boa parte feita" title={r.title} intro={r.intro}>
       <div className="overflow-hidden rounded-2xl border border-line bg-panel/70">
         <dl className="divide-y divide-line-soft">
           {r.rows.map(([q, ans]) => (
-            <div key={q} className="grid gap-2 px-5 py-4 sm:px-6 md:grid-cols-[18rem_1fr] md:gap-6">
+            <div key={q} className="grid gap-2 px-5 py-4 sm:px-6 md:grid-cols-[13rem_1fr] md:gap-6">
               <dt className="font-medium text-ink">{q}</dt>
               <dd className="text-sm leading-relaxed text-ink-2">
                 <Inline text={ans} />
@@ -206,19 +229,59 @@ function ReAnswers() {
   )
 }
 
+function Memory() {
+  const m = a.memoryDesign
+  return (
+    <Section id="memoria" eyebrow="Fase 3" title={m.title} intro={m.intro}>
+      <TableAsCards table={m.table} />
+      <Card className="mt-4 border-amber-300/30 bg-amber-300/[0.04]">
+        <h3 className="mb-4 font-semibold tracking-tight">{m.rules.title}</h3>
+        <BulletList items={m.rules.items} />
+      </Card>
+    </Section>
+  )
+}
+
+function NativeDesign() {
+  const n = a.nativeDesign
+  return (
+    <Section id="nativo" eyebrow="Fases 4 e 5" title={n.title}>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {n.items.map((it) => (
+          <li key={it.title}>
+            <Card className="h-full">
+              <h3 className="font-semibold tracking-tight">{it.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                <Inline text={it.text} />
+              </p>
+            </Card>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 font-mono text-[11px] text-muted/80">fonte: {n.source}</p>
+    </Section>
+  )
+}
+
 function PhaseItems() {
   return (
-    <Section id="fases-itens" eyebrow="Estado item a item" title="As fases 1–4, item por item" intro="A Fase 0 está aqui também, porque dois itens dela continuam abertos.">
+    <Section
+      id="fases-itens"
+      eyebrow="Estado tarefa a tarefa"
+      title="As Fases 0–7, tarefa por tarefa"
+      intro="O estado de cada tarefa do plano. As fases correm em paralelo onde o plano permite (veja o caminho crítico logo abaixo)."
+    >
       <div className="space-y-6">
         {a.phaseItems.map((block) => (
           <div key={block.phase} className="overflow-hidden rounded-2xl border border-line bg-panel/70">
-            <div className="flex items-baseline gap-3 border-b border-line px-5 py-4 sm:px-6">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-5 py-4 sm:px-6">
               <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">{block.phase}</span>
               <h3 className="text-lg font-semibold tracking-tight">{block.title}</h3>
+              <span className="text-xs text-muted">· {block.mode}</span>
             </div>
             <ul className="divide-y divide-line-soft">
               {block.items.map((it) => (
-                <li key={it.code} className="grid gap-2 px-5 py-4 sm:px-6 md:grid-cols-[5rem_1fr_auto] md:items-start md:gap-5">
+                <li key={it.code} className="grid gap-2 px-5 py-4 sm:px-6 md:grid-cols-[4.5rem_1fr_auto] md:items-start md:gap-5">
                   <span className="font-mono text-sm text-muted">{it.code}</span>
                   <div>
                     <p className="font-medium text-ink">
@@ -244,6 +307,37 @@ function PhaseItems() {
   )
 }
 
+function Parallel() {
+  const p = a.parallel
+  return (
+    <Section id="paralelo" eyebrow="Ordem do trabalho" title={p.title}>
+      <Card>
+        <h3 className="font-semibold tracking-tight">Caminho crítico</h3>
+        <p className="mt-1 text-sm text-muted">{p.criticalIntro}</p>
+        <ol className="mt-4 flex flex-wrap items-center gap-2">
+          {p.critical.map((c, i) => (
+            <li key={c} className="flex items-center gap-2">
+              <span className="rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-sm text-accent">{c}</span>
+              {i < p.critical.length - 1 && (
+                <span aria-hidden className="text-muted">
+                  →
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </Card>
+      <Card className="mt-4">
+        <h3 className="mb-4 font-semibold tracking-tight">Já podem começar, sem esperar nada</h3>
+        <BulletList items={p.startNow} />
+      </Card>
+      <div className="mt-4">
+        <DataTableView table={p.fronts} />
+      </div>
+    </Section>
+  )
+}
+
 function Results() {
   const r = a.results
   return (
@@ -253,63 +347,6 @@ function Results() {
           <DataTableView key={t.id} table={t} />
         ))}
       </div>
-    </Section>
-  )
-}
-
-function Phase2() {
-  const p = a.phase2Design
-  return (
-    <Section id="fase2" eyebrow="Fase 2" title={p.title} intro={p.intro}>
-      <TableAsCards table={p.table} />
-      <Card className="mt-4 border-amber-300/30 bg-amber-300/[0.04]">
-        <p className="text-sm leading-relaxed text-ink-2">
-          <Inline text={p.honestLimit} />
-        </p>
-      </Card>
-    </Section>
-  )
-}
-
-function Phase3() {
-  const p = a.phase3Design
-  return (
-    <Section id="fase3" eyebrow="Fase 3" title={p.title}>
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-4">
-          {p.paragraphs.map((t, i) => (
-            <p key={i} className="text-pretty text-[15px] leading-relaxed text-ink-2">
-              <Inline text={t} />
-            </p>
-          ))}
-          <div>
-            <h3 className="mb-3 mt-6 font-semibold tracking-tight">Ordem</h3>
-            <ol className="flex flex-wrap gap-2">
-              {p.steps.map((s, i) => (
-                <li key={s} className="rounded-full border border-line bg-panel px-3 py-1.5 text-sm text-ink-2">
-                  <span className="mr-1.5 font-mono text-xs text-muted">{i + 1}</span>
-                  <Inline text={s} />
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-        <div className="space-y-4">
-          <Card className="border-dashed border-amber-300/40">
-            <div className="flex items-start justify-between gap-3">
-              <p className="num text-4xl font-semibold tracking-tight text-amber-100">{p.estimate.value}</p>
-              <EvidenceBadge kind={p.estimate.evidence} />
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-ink-2">{p.estimate.text}</p>
-            <p className="mt-3 font-mono text-[11px] text-amber-200/80">{p.estimate.level}</p>
-          </Card>
-          <Card>
-            <h3 className="mb-3 font-semibold tracking-tight">Riscos</h3>
-            <BulletList items={p.risks} tone="muted" />
-          </Card>
-        </div>
-      </div>
-      <p className="mt-4 font-mono text-[11px] text-muted/80">fonte: {p.source}</p>
     </Section>
   )
 }
@@ -394,10 +431,12 @@ function Contributing() {
         <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
           {c.branches.map(([k, v]) => (
             <div key={k} className="flex items-baseline gap-3">
-              <dt className="w-16 shrink-0">
+              <dt className="w-20 shrink-0">
                 <Inline text={k} />
               </dt>
-              <dd className="text-sm text-muted">{v}</dd>
+              <dd className="text-sm text-muted">
+                <Inline text={v} />
+              </dd>
             </div>
           ))}
         </dl>
@@ -419,11 +458,17 @@ function Risks() {
           <li key={it.title}>
             <Card className="h-full">
               <h3 className="font-semibold tracking-tight">{it.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{it.text}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                <Inline text={it.text} />
+              </p>
             </Card>
           </li>
         ))}
       </ul>
+      <Card className="mt-4 border-rose-400/25">
+        <h3 className="mb-4 font-semibold tracking-tight">{r.dont.title}</h3>
+        <BulletList items={r.dont.items} tone="muted" />
+      </Card>
     </Section>
   )
 }
