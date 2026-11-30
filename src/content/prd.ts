@@ -101,7 +101,7 @@ export const prd = {
   },
 
   links: {
-    discord: 'https://discord.gg/YefQaJUK4x',
+    discord: 'https://discord.gg/moesuito',
     discordLabel: 'Entrar no Discord',
   },
 
