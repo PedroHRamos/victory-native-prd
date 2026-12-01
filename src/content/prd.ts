@@ -1054,7 +1054,7 @@ export const prd = {
     protocol: {
       title: 'Protocolo de medição',
       items: [
-        '**Cena de referência** com o pacote do benchmark (save fixo, harness, scripts, protocolo, launcher de exemplo), perfil Series S + FSR do PC, sem pacer, sem frame generation. **Sempre contra um controle da `main` na mesma máquina**: números de máquinas diferentes não se comparam.',
+        '**Cena de referência** com o pacote do benchmark (harness, scripts, protocolo, launcher de exemplo), perfil Series S + FSR do PC, sem pacer, sem frame generation. **Sempre contra um controle da `main` na mesma máquina**: números de máquinas diferentes não se comparam.',
         '**A/B intercalado:** ≥ 3 runs de 300 s por braço; diferença menor que 5 % é ruído; cache quente (o harness avisa cache frio e nome de executável novo).',
         '**O run só vale se:** o orçamento de VRAM local estiver a ±5 % do controle; não houver build, Ghidra ou outro jogo rodando; e os overlays forem os mesmos nos dois braços (na máquina de referência, o software da transmissão ao vivo fica sempre ligado).',
         '**Folha de capturas** a cada 10–15 s, olhada por uma pessoa, com o limiar de diferença escrito antes quando houver referência. **Soak** de 20–30 min por marco: defeitos raros e a curva longa de RAM não aparecem em 300 s.',
@@ -1073,9 +1073,9 @@ export const prd = {
       source: 'PLANO.md §13, PROTOCOLO-BASELINE-RUA.md',
       download: {
         title: 'Pacote do benchmark de referência',
-        text: 'Para medir na sua máquina do mesmo jeito que a gente: o save fixo da cena da rua, o harness (`auto-run.ps1`, `folha.ps1`), os scripts de análise (`resumo_rua.py`, `cpu_bons.py`, `linha_nativo.py`), o protocolo completo e um launcher de exemplo. Não inclui o jogo nem nenhum arquivo dele: você precisa da sua própria cópia, e ajusta os caminhos no topo do `auto-run.ps1` e no launcher. Compare sempre com um run de controle da `main` na mesma máquina.',
+        text: 'Para medir na sua máquina do mesmo jeito que a gente: o harness (`auto-run.ps1`, `folha.ps1`), os scripts de análise (`resumo_rua.py`, `cpu_bons.py`, `linha_nativo.py`), o protocolo completo e um launcher de exemplo. O save de referência não vem mais neste pacote. Os saves de medição ficam no canal privado de desenvolvedores do Discord do projeto (discord.gg/moesuito): peça acesso a um mantenedor. Eles não são publicados nem colocados em repositório (porto ADR 0022). Não inclui o jogo nem nenhum arquivo dele: você precisa da sua própria cópia, e ajusta os caminhos no topo do `auto-run.ps1` e no launcher. Compare sempre com um run de controle da `main` na mesma máquina.',
         file: 'downloads/baseline-rua-benchmark.zip',
-        label: 'Baixar o pacote do benchmark (.zip, ~0,6 MB)',
+        label: 'Baixar o pacote do benchmark (.zip, ~0,02 MB)',
       },
     },
 
