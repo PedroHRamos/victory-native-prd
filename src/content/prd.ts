@@ -94,9 +94,9 @@ export const prd = {
   meta: {
     project: 'Porto',
     docTitle: 'PRD — Porto, o port nativo',
-    updatedAt: '2026-11-30',
+    updatedAt: '2026-12-01',
     updateNote:
-      'Plano v2: estudos e provas no VIctory antes do núcleo; portões G1–G9 (PR #5 do Porto). F3.2 encerrada sem ganho (PR #9 do victory-native).',
+      'E19c: o heap e o CRT do jogo medidos, ~93 MB fora dos pools do console (PR #87 do victory-native, PR #177 do Porto).',
     license: 'GPL-3.0 (como o VIctory)',
   },
 
@@ -246,6 +246,7 @@ export const prd = {
       changes: {
         title: 'Novidades',
         items: [
+          '**01/12/2026 — O heap do próprio jogo foi medido** (E19c; PR #87 do victory-native e PR #177 do Porto): fora dos pools do console, o jogo ocupa só **~93 MB** de RAM, quase tudo num alocador de console. Ele não usa o heap do Windows, e o CRT fica em 0,1 MB. O heap esparso só da CPU, que é um pool do console, ocupa 92–108 MB dos 220 MB que o jogo reserva. Medido em duas cenas, numa máquina de colaborador (máquina E), como parte do total de RAM que a E12e mede.',
           '**30/11/2026 — Plano v2: estudos e provas no VIctory antes do núcleo; portões G1–G9** (PR #5 do Porto). O trabalho agora anda em quatro trilhas: estudos, provas de conceito dentro do victory-native, o núcleo do Porto e a bancada de medição. O núcleo só começa quando portões objetivos fecharem, medidos com log. Duas decisões novas: **medir o piso do jogo antes de construir** e **provar no VIctory antes do Porto**.',
           '**30/11/2026 — F3.2 encerrada, sem ganho** (PR #9 do victory-native): correta, com imagem limpa, mas o A/B 3×3 ficou abaixo de 2 % de diferença. Foi para `exp/`, e a F3.3, com o mesmo perfil, não será feita. Era o último corte na tradução por draw.',
           '**30/11/2026 — O crash na carga piorou:** 3 de 6 cargas do controle caíram no A/B da F3.2. Medir a taxa (M5) virou a tarefa urgente da bancada.',
@@ -700,14 +701,14 @@ export const prd = {
         rows: [
           ['Heap de 32 bits', 'descritores e anel, 185 MB', 'CPU e GPU', 'RAM, usado no lugar', 'idem'],
           ['Onion', '~2,5 GB', 'CPU muito, GPU', 'RAM', 'idem'],
-          ['Pools só da CPU', '—', 'CPU', 'RAM, sem guarda', 'idem'],
+          ['Pools só da CPU', '~0,4 GB + ~0,1 GB do heap esparso (medido, E19c)', 'CPU', 'RAM, sem guarda', 'idem'],
           ['Garlic', '1,28 GB', 'CPU escreve, GPU lê', 'aberta no lugar (trava as páginas na RAM enquanto o heap existir)', '`GPU_UPLOAD` via ReBAR, **medindo o líquido na thread de submissão** (uma tentativa antiga custou +5–6 ms nela)'],
           ['ST', '1,79 GB reservados, ~313 MB vivos', 'só a GPU', 'VRAM, sem páginas de RAM', 'idem'],
           ['Page pool + alias', 'até ~4 GB', 'só a GPU', 'VRAM com orçamento de tiles', 'VRAM inteira'],
           ['Render targets e o nosso', '—', 'GPU', 'VRAM', 'idem'],
         ],
         notes: [
-          '**Alvo (estimativa C):** RAM privada de ~26,5 para **~10–13 GB**. Depende de os ~9 GB de cópias que a placa lê caírem junto. **Ainda não se mediu** o nosso irredutível nem o heap e o CRT do jogo, e a F2.1 não baixou RAM nenhuma.',
+          '**Alvo (estimativa C):** RAM privada de ~26,5 para **~10–13 GB**. Depende de os ~9 GB de cópias que a placa lê caírem junto. O heap e o CRT do jogo já foram medidos: **~93 MB** fora dos pools do console (E19c, medido, máquina E). **Ainda não se mediu** o nosso irredutível (E12e), e a F2.1 não baixou RAM nenhuma.',
         ],
         source: 'PLANO.md §7.2',
       } as DataTable,
