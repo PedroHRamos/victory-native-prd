@@ -94,9 +94,9 @@ export const prd = {
   meta: {
     project: 'Porto',
     docTitle: 'PRD — Porto, o port nativo',
-    updatedAt: '2026-12-01',
+    updatedAt: '2026-12-02',
     updateNote:
-      'E19c: o heap e o CRT do jogo medidos, ~93 MB fora dos pools do console (PR #87 do victory-native, PR #177 do Porto).',
+      'E2c: o grupo de entrada de vértices do contexto do motor foi lido; o oráculo compara esse grupo lendo ~550 bytes por flush (PRs #192 e #193 do Porto).',
     license: 'GPL-3.0 (como o VIctory)',
   },
 
@@ -246,6 +246,7 @@ export const prd = {
       changes: {
         title: 'Novidades',
         items: [
+          '**01/12/2026 — Contexto do motor: o grupo de entrada de vértices foi lido** (E2c; PRs #192 e #193 do Porto): o index buffer, os vertex buffers e a topologia têm cada um o seu dirty bit, e o estado dos buffers mora numa janela de **544 bytes** do contexto, mais três campos de cada buffer ligado. O flush desse grupo só lê o contexto, a não ser por um byte (a sombra da topologia), então o oráculo (V4) pode comparar esse grupo lendo **~550 bytes por flush**, em vez do contexto inteiro (~288 KiB). Duas regras do jogo que o lado do PC precisa imitar: as views de vertex buffer são compactadas a partir do slot 0, e um conjunto vazio nunca chega à lista. Leitura estática do código, sem rodar o jogo; quatro perguntas ficam em aberto para uma sonda de contadores, se o V4 precisar.',
           '**01/12/2026 — O heap do próprio jogo foi medido** (E19c; PR #87 do victory-native e PR #177 do Porto): fora dos pools do console, o jogo ocupa só **~93 MB** de RAM, quase tudo num alocador de console. Ele não usa o heap do Windows, e o CRT fica em 0,1 MB. O heap esparso só da CPU, que é um pool do console, ocupa 92–108 MB dos 220 MB que o jogo reserva. Medido em duas cenas, numa máquina de colaborador (máquina E), como parte do total de RAM que a E12e mede.',
           '**30/11/2026 — Plano v2: estudos e provas no VIctory antes do núcleo; portões G1–G9** (PR #5 do Porto). O trabalho agora anda em quatro trilhas: estudos, provas de conceito dentro do victory-native, o núcleo do Porto e a bancada de medição. O núcleo só começa quando portões objetivos fecharem, medidos com log. Duas decisões novas: **medir o piso do jogo antes de construir** e **provar no VIctory antes do Porto**.',
           '**30/11/2026 — F3.2 encerrada, sem ganho** (PR #9 do victory-native): correta, com imagem limpa, mas o A/B 3×3 ficou abaixo de 2 % de diferença. Foi para `exp/`, e a F3.3, com o mesmo perfil, não será feita. Era o último corte na tradução por draw.',
@@ -811,7 +812,7 @@ export const prd = {
         items: [
           { code: 'E17', title: 'Símbolos compartilhados', status: 'planejado', now: true, text: 'Uma tabela RVA → nome nosso, com nível e **reserva de faixa** por pessoa. O Ghidra é um por máquina, e sem essa tabela os nomes divergem. **Vem antes dos outros documentos de ER, ou junto.**', deps: 'nada' },
           { code: 'E1', title: 'Sonda de chamadores', status: 'planejado', now: true, v1: 'P1.7', text: '100 % das chamadas de lista, device e fila vêm das funções mapeadas? Quanto custa cada uma? **É o primeiro estudo:** diz quais funções importam para a E2. O primeiro lote roda só na rua.', deps: 'M9 (as cenas)', gate: '→ G1' },
-          { code: 'E2', title: 'Contexto do motor, por grupo de estado', status: 'planejado', now: true, v1: 'P1.1', text: 'E2a, E2b, …, um grupo por pessoa (pipeline, root, VB/IB, render targets, viewport, tabelas…): quais campos o flush de cada grupo lê, e com que significado. Se falhar, o grupo fica em passagem direta.', deps: 'o primeiro lote da E1', gate: '→ V4' },
+          { code: 'E2', title: 'Contexto do motor, por grupo de estado', status: 'andamento', now: true, v1: 'P1.1', text: 'E2a, E2b, …, um grupo por pessoa (pipeline, root, VB/IB, render targets, viewport, tabelas…): quais campos o flush de cada grupo lê, e com que significado. Se falhar, o grupo fica em passagem direta. **E2a–E2e prontas (01/12);** falta a E2f (viewport e scissor). Na E2c (VB/IB e topologia), o oráculo compara o grupo lendo ~550 bytes por flush.', deps: 'o primeiro lote da E1', gate: '→ V4' },
           { code: 'E3', title: 'Objeto de recurso e recursos no mesmo endereço', status: 'planejado', now: true, v1: 'P1.2', text: 'Layout, ciclo de vida, quem libera, onde nasce a textura do ponto de vista do motor, e quais recursos dividem endereço com formatos diferentes. Pronto quando a lista de casos serve à N4.' },
           { code: 'E4', title: 'Barreiras em grupo', status: 'planejado', now: true, v1: 'P1.3', text: 'O formato dos grupos e a tradução para barreiras do D3D12, com os 17 chamadores de despejo.' },
           { code: 'E5', title: 'Filas, fences, submissão e watchdog', status: 'planejado', now: true, v1: 'P1.4', text: 'As 4+1 filas, o anel de 2 frames e a ordem entre filas (uma hipótese do crash). O que mantém o watchdog feliz, e como desligá-lo para depurar.' },
